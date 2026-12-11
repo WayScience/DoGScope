@@ -1,0 +1,6 @@
+/* Wide benchmark tables scroll sideways instead of overflowing the page. */
+.bd-article table {
+  display: block;
+  overflow-x: auto;
+  max-width: 100%;
+}
