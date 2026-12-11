@@ -63,11 +63,12 @@ jobs:
           cargo fmt --all -- --check
           cargo clippy --all-targets -- -D warnings
           cargo test
-      # build the native extension, then run the Python tests
+      # build the native extension, then run the Python tests (the parity
+      # group has the NumPy/SciPy reference, the io extra reads TIFF files)
       - name: Python tests
         run: |
-          uv run --frozen maturin develop
-          uv run --frozen pytest
+          uv run --frozen --group parity --extra io maturin develop
+          uv run --frozen --group parity --extra io pytest
   wasm_tests:
     needs: pre_commit_checks
     runs-on: ubuntu-26.04
