@@ -449,6 +449,9 @@ dev = [
     { name = "poethepoet" },
     { name = "pytest" },
     { name = "pytest-cov" },
+    { name = "scikit-image" },
+    { name = "scipy", version = "1.17.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
+    { name = "scipy", version = "1.18.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
 ]
 docs = [
     { name = "myst-nb" },
@@ -475,7 +478,7 @@ benchmark = [
     { name = "imagecodecs", specifier = ">=2026.3.6" },
     { name = "pandas", specifier = ">=3.1.2" },
     { name = "pyarrow", specifier = ">=26.0.1" },
-    { name = "tabulate", specifier = ">=0.10.0" },
+    { name = "tabulate", specifier = ">=0.10" },
     { name = "tifffile", specifier = ">=2026.3.3" },
 ]
 dev = [
@@ -485,6 +488,8 @@ dev = [
     { name = "poethepoet", specifier = ">=0.34" },
     { name = "pytest", specifier = ">=8.3.5" },
     { name = "pytest-cov", specifier = ">=6.2.1" },
+    { name = "scikit-image", specifier = ">=0.26" },
+    { name = "scipy", specifier = ">=1.17.1" },
 ]
 docs = [
     { name = "myst-nb", specifier = ">=1.2" },
@@ -492,7 +497,7 @@ docs = [
     { name = "sphinx", specifier = ">=8.2.3" },
 ]
 parity = [
-    { name = "scikit-image", specifier = ">=0.26.0" },
+    { name = "scikit-image", specifier = ">=0.26" },
     { name = "scipy", specifier = ">=1.17.1" },
 ]
 

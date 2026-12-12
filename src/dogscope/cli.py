@@ -53,12 +53,23 @@ def read_image(path: str | Path) -> npt.NDArray[Any]:
 
 
 def _expand(images: str | Sequence[str]) -> list[str]:
-    """Turn a glob, a comma list, or a sequence of paths into sorted paths."""
+    """
+    Turn a glob, a comma list, or a sequence of paths into sorted paths.
+
+    Raises:
+        SystemExit: When no image was given, so a command stops before it
+            creates or truncates its output file.
+    """
     patterns = images.split(",") if isinstance(images, str) else list(images)
     paths: list[str] = []
     for pattern in patterns:
+        if not str(pattern).strip():
+            continue
         matches = sorted(glob.glob(str(pattern)))
         paths.extend(matches or [str(pattern)])
+    if not paths:
+        message = "no input images were given"
+        raise SystemExit(message)
     return paths
 
 
@@ -114,7 +125,7 @@ class DoGScopeCLI:
 
     def fit_reference(  # noqa: PLR0913
         self,
-        images: str,
+        images: str | Sequence[str],
         output: str,
         pool: float | None = None,
         sigma: float | None = None,
@@ -127,7 +138,7 @@ class DoGScopeCLI:
         Fit a reference scale distribution from good images and save it as JSON.
 
         Args:
-            images (str):
+            images (str | Sequence[str]):
                 A glob, or comma-separated image paths, of one channel.
             output (str):
                 Destination JSON file.
@@ -145,7 +156,7 @@ class DoGScopeCLI:
 
     def table(  # noqa: PLR0913
         self,
-        images: str,
+        images: str | Sequence[str],
         output: str,
         name: str = "Image",
         reference: str | None = None,
@@ -163,7 +174,7 @@ class DoGScopeCLI:
         Write a table (CSV) with one row per image.
 
         Args:
-            images (str):
+            images (str | Sequence[str]):
                 A glob, or comma-separated image paths.
             output (str):
                 Destination CSV. Columns: ImageNumber, FileName_<name>, then DoG_*.

@@ -42,6 +42,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     env:
       OS: ${{ matrix.os }}
+      PYTHON_VERSION: ${{ matrix.python_version }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
@@ -63,12 +64,14 @@ jobs:
           cargo fmt --all -- --check
           cargo clippy --all-targets -- -D warnings
           cargo test
-      # build the native extension, then run the Python tests (the parity
-      # group has the NumPy/SciPy reference, the io extra reads TIFF files)
+      # build the native extension, then run the Python tests. --python is
+      # needed because .python-version pins 3.11, which uv would otherwise
+      # prefer over the interpreter set up for this matrix leg. The io extra
+      # reads TIFF files.
       - name: Python tests
         run: |
-          uv run --frozen --group parity --extra io maturin develop
-          uv run --frozen --group parity --extra io pytest
+          uv run --frozen --python "$PYTHON_VERSION" --extra io maturin develop
+          uv run --frozen --python "$PYTHON_VERSION" --extra io pytest
   wasm_tests:
     needs: pre_commit_checks
     runs-on: ubuntu-26.04

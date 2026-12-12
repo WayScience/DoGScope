@@ -1,6 +1,7 @@
-______________________________________________________________________
-
-## name: privacy-and-licensing description: Check data privacy, dependency licenses, and AI model or dataset usage when modifying a software project.
+---
+name: privacy-and-licensing
+description: Check data privacy, dependency licenses, and AI model or dataset usage when modifying a software project.
+---
 
 # Privacy and Licensing
 

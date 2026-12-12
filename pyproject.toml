@@ -6,6 +6,8 @@ requires = [ "maturin>=1.9,<2" ]
 name = "dogscope"
 description = "Whole-image difference-of-Gaussians blob features for image quality control, as per-image table columns"
 readme = "README.md"
+license = "BSD-3-Clause"
+license-files = [ "LICENSE" ]
 authors = [
   { name = "Weishan Li" },
   { name = "Dave Bunten" },
@@ -34,6 +36,8 @@ dev = [
   "poethepoet>=0.34",
   "pytest>=8.3.5",
   "pytest-cov>=6.2.1",
+  # the parity tests compare against a NumPy/SciPy reference implementation
+  { include-group = "parity" },
 ]
 docs = [
   "myst-nb>=1.2",

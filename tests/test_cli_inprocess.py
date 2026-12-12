@@ -61,6 +61,34 @@ def test_table_writes_empty_cells_for_missing_values(folder: Path) -> None:
     assert row["DoG_DarkBrightRatio_Image"] == ""
 
 
+@pytest.mark.parametrize("empty", [[], "", " , "])
+def test_table_with_no_images_keeps_the_existing_output(
+    folder: Path, empty: list[str] | str
+) -> None:
+    out = folder / "existing.csv"
+    out.write_text("keep,me\n1,2\n")
+    with pytest.raises(SystemExit, match="no input images"):
+        cli.DoGScopeCLI().table(empty, str(out))
+    assert out.read_text() == "keep,me\n1,2\n"
+
+
+def test_table_with_no_images_does_not_create_the_output(folder: Path) -> None:
+    out = folder / "new.csv"
+    with pytest.raises(SystemExit, match="no input images"):
+        cli.DoGScopeCLI().table([], str(out))
+    assert not out.exists()
+
+
+def test_fit_reference_with_no_images_keeps_the_existing_output(
+    folder: Path,
+) -> None:
+    out = folder / "ref.json"
+    out.write_text("{}")
+    with pytest.raises(SystemExit, match="no input images"):
+        cli.DoGScopeCLI().fit_reference([], str(out))
+    assert out.read_text() == "{}"
+
+
 def test_read_image_without_tifffile_explains(
     folder: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

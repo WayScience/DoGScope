@@ -1,6 +1,7 @@
-______________________________________________________________________
-
-## name: formal-verification description: Use when selecting or checking correctness properties in Python or Rust research software.
+---
+name: formal-verification
+description: Use when selecting or checking correctness properties in Python or Rust research software.
+---
 
 # Formal Verification
 
