@@ -1,0 +1,166 @@
+[build-system]
+build-backend = "maturin"
+requires = [ "maturin>=1.9,<2" ]
+
+[project]
+name = "dogscope"
+description = "Whole-image difference-of-Gaussians blob features for image quality control, as per-image table columns"
+readme = "README.md"
+license = "BSD-3-Clause"
+license-files = [ "LICENSE" ]
+authors = [
+  { name = "Weishan Li" },
+  { name = "Dave Bunten" },
+  { name = "Gregory Way" },
+]
+requires-python = ">=3.11"
+classifiers = [
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+]
+dynamic = [ "version" ]
+dependencies = [
+  "fire>=0.7",
+  "numpy>=1.26",
+]
+optional-dependencies.io = [ "tifffile>=2024.1.30" ]
+scripts.dogscope = "dogscope.cli:trigger"
+
+[dependency-groups]
+dev = [
+  "coverage[toml]>=7.10.6",
+  "hypothesis==6.170.15",
+  "maturin>=1.9,<2",
+  "poethepoet>=0.34",
+  "pytest>=8.3.5",
+  "pytest-cov>=6.2.1",
+  # the parity tests compare against a NumPy/SciPy reference implementation
+  { include-group = "parity" },
+]
+docs = [
+  "myst-nb>=1.2",
+  "pydata-sphinx-theme>=0.16.1",
+  "sphinx>=8.2.3",
+]
+parity = [
+  "scikit-image>=0.26",
+  "scipy>=1.17.1",
+]
+benchmark = [
+  "imagecodecs>=2026.3.6",
+  "pandas>=3.1.2",
+  "pyarrow>=26.0.1",
+  "tabulate>=0.10",
+  "tifffile>=2026.3.3",
+]
+
+[tool.maturin]
+# Build the native extension as "dogscope._native" alongside the
+# pure-Python package that lives under src/. The Rust sources live in a Cargo
+# workspace under crates/; the bindings crate is the maturin entry point.
+module-name = "dogscope._native"
+python-source = "src"
+manifest-path = "crates/dogscope_python/Cargo.toml"
+include = [
+  { path = "LICENSE", format = "sdist" },
+]
+features = [ "pyo3/extension-module" ]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 88
+fix = true
+lint.select = [
+  # flake8-builtins
+  "A",
+  # flake8-annotations
+  "ANN",
+  # flake8-comprehensions
+  "C4",
+  # mccabe
+  "C90",
+  # pycodestyle
+  "E",
+  # pyflakes
+  "F",
+  # isort
+  "I",
+  # pylint
+  "PL",
+  # ruff
+  "RUF",
+  # flake8-simplify
+  "SIM",
+  "W",
+]
+# Ignore `F401` (unused imports) for `__init__.py` file
+lint.per-file-ignores."__init__.py" = [ "F401" ]
+# Benchmark scripts are analysis code, not shipped API.
+lint.per-file-ignores."benchmarks/**" = [ "ANN401", "C901", "E501", "PLR0913", "PLR0915", "PLR2004" ]
+# Ignore `PLC0415` (import not at top-level) for `api.py`, which defers the
+# native extension import so the pure-Python package stays importable.
+lint.per-file-ignores."src/dogscope/api.py" = [ "PLC0415" ]
+# Tests compare against concrete expected numbers; the independent reference
+# implementation is deliberately one long, literal function.
+lint.per-file-ignores."tests/**" = [ "PLR2004" ]
+lint.per-file-ignores."tests/reference_impl.py" = [ "C901", "PLR0913", "PLR0915", "RUF007" ]
+
+# The docs builder embeds long Markdown table rows.
+lint.per-file-ignores."tools/build_benchmark_docs.py" = [ "E501" ]
+
+[tool.pytest.ini_options]
+pythonpath = [ "." ]
+addopts = [
+  "--cov=dogscope",
+  "--cov-report=term-missing",
+  "--cov-report=xml",
+]
+
+[tool.coverage.run]
+branch = true
+source = [ "src/dogscope" ]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+
+[tool.poe.tasks]
+verify-rust.shell = """
+cargo kani -p dogscope_core
+"""
+# tasks for development environments
+# build the native extension into the active environment
+develop.shell = """
+maturin develop --uv
+"""
+# run the Rust unit tests
+rust-test.shell = """
+cargo test
+"""
+# build the WebAssembly module for Node and replay the Python fixtures through it
+wasm-test.shell = """
+cargo build --release --target wasm32-unknown-unknown -p dogscope_wasm &&
+wasm-bindgen --target nodejs --out-dir target/wasm-node --out-name dogscope target/wasm32-unknown-unknown/release/dogscope_wasm.wasm &&
+node --test tests/wasm/wasm_parity.test.mjs
+"""
+# run every benchmark on the public datasets (downloads data, takes minutes)
+benchmark.shell = """
+uv run --group benchmark python benchmarks/run_benchmarks.py all
+"""
+# rebuild the extension, then run the Python tests
+test.shell = """
+maturin develop --uv && pytest
+"""
+lint.shell = """
+pre-commit run --all-files
+"""
+# full local pipeline: Rust tests, native build, linting, Python tests
+pipeline.shell = """
+cargo test && maturin develop --uv && pre-commit run --all-files && pytest
+"""
+
+[tool.vulture]
+min_confidence = 90
+paths = [ "src/dogscope", "tests" ]

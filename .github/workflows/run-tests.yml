@@ -1,0 +1,164 @@
+---
+# used for running tests
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  pre_commit_checks:
+    permissions:
+      contents: write
+    runs-on: ubuntu-26.04
+    steps:
+      # checks out the repo
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      # run pre-commit
+      - name: Python setup
+        uses: actions/setup-python@v7.1.0
+        with:
+          python-version: "3.11"
+      - name: Install the latest version of uv
+        uses: astral-sh/setup-uv@v10.4.2
+      # use prek for speedy precommit results
+      - uses: j178/prek-action@v3.1.2
+      # run pre-commit ci lite for automated fixes
+      - uses: pre-commit-ci/lite-action@v1.2.0
+        if: ${{ !cancelled() }}
+  run_tests:
+    needs: pre_commit_checks
+    strategy:
+      matrix:
+        python_version: ["3.11", "3.12", "3.13", "3.14", "3.15"]
+        os: [ubuntu-26.04, macos-26]
+    runs-on: ${{ matrix.os }}
+    env:
+      OS: ${{ matrix.os }}
+      PYTHON_VERSION: ${{ matrix.python_version }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Python setup
+        uses: actions/setup-python@v7.1.0
+        with:
+          python-version: ${{ matrix.python_version }}
+      - name: Install the latest version of uv
+        uses: astral-sh/setup-uv@v10.4.2
+      - name: Rust setup
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      # format-check, lint, and unit-test the Rust code
+      - name: Rust lint and test
+        run: |
+          cargo fmt --all -- --check
+          cargo clippy --all-targets -- -D warnings
+          cargo test
+      # build the native extension, then run the Python tests. --python is
+      # needed because .python-version pins 3.11, which uv would otherwise
+      # prefer over the interpreter set up for this matrix leg. The io extra
+      # reads TIFF files.
+      - name: Python tests
+        run: |
+          uv run --frozen --python "$PYTHON_VERSION" --extra io maturin develop
+          uv run --frozen --python "$PYTHON_VERSION" --extra io pytest
+  wasm_tests:
+    needs: pre_commit_checks
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Python setup
+        uses: actions/setup-python@v7.1.0
+        with:
+          python-version: "3.11"
+      - name: Install the latest version of uv
+        uses: astral-sh/setup-uv@v10.4.2
+      - name: Rust setup
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      # must match the wasm-bindgen version pinned in crates/dogscope_wasm
+      - name: Install wasm-bindgen CLI
+        run: cargo install --locked wasm-bindgen-cli --version 0.2.130
+      - name: Build WebAssembly
+        run: |
+          cargo build --release --target wasm32-unknown-unknown \
+            -p dogscope_wasm
+          wasm-bindgen --target nodejs --out-dir target/wasm-node \
+            --out-name dogscope \
+            target/wasm32-unknown-unknown/release/dogscope_wasm.wasm
+      # fixtures come from the Python package (tools/make_wasm_fixture.py), so
+      # this checks WebAssembly == Python to 1e-9, not byte equality
+      - name: Replay fixtures through WebAssembly
+        run: node --test tests/wasm/wasm_parity.test.mjs
+  # Build the docs with warnings as errors on every PR, because the deploy
+  # workflow only runs after a merge to main.
+  docs_build:
+    needs: pre_commit_checks
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Python setup
+        uses: actions/setup-python@v7.1.0
+        with:
+          python-version: "3.11"
+      - name: Install the latest version of uv
+        uses: astral-sh/setup-uv@v10.4.2
+      - name: Rust setup
+        uses: dtolnay/rust-toolchain@stable
+      - name: Build documentation
+        run: >-
+          uv run --frozen --group docs
+          sphinx-build -W --keep-going docs/src docs/build
+  # Rehearse a release without publishing: stamp a throwaway tag, build the
+  # wheel and sdist with the same arguments as publish-pypi.yml, check the
+  # metadata, then install the wheel and confirm the stamped version.
+  release_dry_run:
+    needs: pre_commit_checks
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Python setup
+        uses: actions/setup-python@v7.1.0
+        with:
+          python-version: "3.11"
+      - name: Install the latest version of uv
+        uses: astral-sh/setup-uv@v10.4.2
+      - name: Rust setup
+        uses: dtolnay/rust-toolchain@stable
+      - name: Stamp a throwaway release version
+        run: python tools/sync_release_version.py v0.0.1-rc.1
+      - name: Build wheel and sdist
+        run: |
+          uv run --frozen maturin build --release --locked --out dist
+          uv run --frozen maturin sdist --out dist
+      - name: Check metadata
+        run: uvx twine check dist/*
+      - name: Install the wheel
+        run: |
+          uv venv --python 3.11 /tmp/release-check
+          uv pip install --python /tmp/release-check/bin/python dist/*.whl
+      - name: Check the installed version is the stamped one
+        run: >-
+          /tmp/release-check/bin/python -c
+          "import dogscope; print(dogscope.__version__)"
+          | grep -x 0.0.1rc1
