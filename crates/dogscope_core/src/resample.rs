@@ -106,7 +106,8 @@ pub fn percentile_in_place(data: &mut [f32], q: f64) -> f64 {
     }
 }
 
-/// Robustly standardise intensities to standard-deviation units.
+/// Robustly standardise intensities by the root-mean-square deviation from the
+/// median.
 ///
 /// Extreme values are first clipped to the image's own 0.5th and 99.5th
 /// intensity percentiles, so stray saturated pixels cannot dominate. The

@@ -224,15 +224,15 @@ Direction-free AUC of clean vs degraded copies of the same held-out images (mean
 | PatchDensityCV              |    0.53 |    0.53 |    0.53 |         0.5 |               0.61 |       0.64 |     0.82 |
 | PatchEmptyFraction          |    0.52 |    0.54 |    0.52 |        0.51 |               0.52 |       0.79 |     0.86 |
 
-### Timing (single image, default settings)
+### Timing (single image)
 
 | image                  | rust_ms_median | scipy_reference_ms_median | speedup |
 | :--------------------- | -------------: | ------------------------: | ------: |
-| BBBC018 512x512        |          17.59 |                    123.85 |    7.04 |
-| RODARE 520x696         |          23.15 |                    143.68 |    6.21 |
-| BBBC006 520x696 16-bit |          23.73 |                    158.03 |    6.66 |
+| BBBC018 512x512        |             18 |                    130.93 |    7.27 |
+| RODARE 520x696         |          24.69 |                     149.9 |    6.07 |
+| BBBC006 520x696 16-bit |          22.91 |                    151.93 |    6.63 |
 
-64 images with 1 thread: 1.62 s; default thread pool: 0.22 s (7.3x).
+64 images with 1 thread: 1.55 s; default thread pool: 0.29 s (5.4x).
 
 How to read the timing:
 

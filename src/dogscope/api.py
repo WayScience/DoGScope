@@ -68,8 +68,9 @@ class Settings:
         scales (int | None):
             Gaussian intervals per octave. Default 3.
         threshold (float | None):
-            Minimum absolute DoG response, in standard-deviation units of the
-            clipped image (see :func:`detect_blobs`). Default 0.05.
+            Minimum absolute DoG response, in units of the clipped image's
+            root-mean-square deviation from its median (see
+            :func:`detect_blobs`). Default 0.05.
         edge_ratio (float | None):
             Largest allowed principal-curvature ratio. Default 10.
         grid (int | None):

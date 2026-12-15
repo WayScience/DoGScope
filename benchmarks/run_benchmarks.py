@@ -335,6 +335,7 @@ def degrade(settings: d.Settings | None = None) -> str:
 
 # ------------------------------------------------------------------- timing
 def timing(settings: d.Settings | None = None) -> str:
+    settings = settings or d.Settings()
     images = {
         "BBBC018 512x512": next(iter(datasets.bbbc018()))[2],
         "RODARE 520x696": next(iter(datasets.rodare_test()))[2],
@@ -345,17 +346,19 @@ def timing(settings: d.Settings | None = None) -> str:
         ),
     }
     rows = []
+    pool = 1.0 if settings.pool is None else settings.pool
+
     for label, image in images.items():
-        d.measure_image(image)  # warm up
+        d.measure_image(image, settings=settings)  # warm up
         runs = []
         for _ in range(20):
             start = time.perf_counter()
-            d.measure_image(image)
+            d.measure_image(image, settings=settings)
             runs.append(time.perf_counter() - start)
         reference_runs = []
         for _ in range(3):
             start = time.perf_counter()
-            reference_impl.detect(image.astype(np.float32))
+            reference_impl.detect(image.astype(np.float32), pool=pool)
             reference_runs.append(time.perf_counter() - start)
         rows.append(
             {
@@ -367,15 +370,15 @@ def timing(settings: d.Settings | None = None) -> str:
         )
     batch = [{"X": images["RODARE 520x696"]}] * 64
     start = time.perf_counter()
-    d.measure_batch(batch, max_workers=1)
+    d.measure_batch(batch, settings=settings, max_workers=1)
     one = time.perf_counter() - start
     start = time.perf_counter()
-    d.measure_batch(batch)
+    d.measure_batch(batch, settings=settings)
     many = time.perf_counter() - start
     table = pd.DataFrame(rows)
     table.to_parquet(RESULTS / "timing.parquet", index=False)
     return (
-        "## Timing (single image, default settings)\n\n"
+        f"## Timing (single image, pool={pool:g})\n\n"
         + table.round(2).to_markdown(index=False)
         + f"\n\n64 images with 1 thread: {one:.2f} s; default thread pool: "
         f"{many:.2f} s ({one / many:.1f}x).\n"

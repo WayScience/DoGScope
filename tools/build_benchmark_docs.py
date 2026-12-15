@@ -442,7 +442,7 @@ def main() -> None:
     )
     for name in ("focus", "degrade"):
         text += block(RESULTS / f"{name}.md") + "\n\n"
-    text += "### Timing (single image, default settings)\n\n"
+    text += "### Timing (single image)\n\n"
     text += (RESULTS / "timing.md").read_text().strip().split("\n", 1)[1].strip() + "\n"
     text += TIMING_NOTES + "\n"
     pool2 = RESULTS / "pool2"

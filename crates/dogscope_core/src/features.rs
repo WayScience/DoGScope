@@ -187,10 +187,11 @@ impl Measurement {
             )));
         }
         if let Some(fitted) = &reference.settings {
-            if *fitted != self.params {
+            if !self.params.detection_settings_match(fitted) {
                 return Err(Error::ReferenceMismatch(format!(
-                    "reference was fitted with {fitted:?} but the measurement \
-                     uses {:?}; refit the reference or match settings",
+                    "reference was fitted with detection settings {fitted:?} but \
+                     the measurement uses {:?}; refit the reference or match \
+                     pool, octaves, scales, sigma, threshold and edge_ratio",
                     self.params
                 )));
             }
@@ -421,5 +422,16 @@ mod tests {
             ..same_params
         };
         assert!(a.clone().with_reference(&opposite).is_ok());
+
+        // `grid` and `pseudocount` do not change detections, so they may differ
+        let wider_grid = Params {
+            grid: p.grid + 1,
+            ..p.clone()
+        };
+        let grid_reference = Reference {
+            settings: Some(wider_grid),
+            ..opposite.clone()
+        };
+        assert!(a.clone().with_reference(&grid_reference).is_ok());
     }
 }

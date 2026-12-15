@@ -52,12 +52,15 @@ fn normalised(counts: &[u32]) -> Option<Vec<f64>> {
 }
 
 impl Reference {
-    /// Build a reference from measurements taken with identical settings.
+    /// Build a reference from measurements taken with identical detection settings.
     pub fn from_measurements(measurements: &[Measurement]) -> Result<Reference> {
         if let Some(first) = measurements.first() {
-            if measurements.iter().any(|m| m.params != first.params) {
+            if measurements
+                .iter()
+                .any(|m| !m.params.detection_settings_match(&first.params))
+            {
                 return Err(Error::ReferenceMismatch(
-                    "reference images use different settings".into(),
+                    "reference images use different detection settings".into(),
                 ));
             }
         }

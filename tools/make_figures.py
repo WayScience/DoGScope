@@ -118,7 +118,7 @@ def focus_curve() -> None:
         label="Laplacian variance (baseline)",
     )
     axis.set_xlabel("focal plane z of the BBBC006 stack")
-    axis.set_ylabel("feature value, scaled to its in-focus maximum")
+    axis.set_ylabel("feature value, scaled to its maximum across all planes")
     axis.set_ylim(0, 1.12)
     axis.set_title("Focus signal across the BBBC006 z-stack (mean of 32 fields)")
     axis.legend(frameon=False, fontsize=9)

@@ -2,6 +2,20 @@
 
 use crate::error::{Error, Result};
 
+impl Params {
+    /// `true` when both settings find the same blobs: the six detection fields
+    /// match. `grid` and `pseudocount` only change the summarised output, so
+    /// they may differ.
+    pub fn detection_settings_match(&self, other: &Params) -> bool {
+        self.pool == other.pool
+            && self.sigma == other.sigma
+            && self.octaves == other.octaves
+            && self.scales == other.scales
+            && self.threshold == other.threshold
+            && self.edge_ratio == other.edge_ratio
+    }
+}
+
 /// Settings for blob detection and for the image-level feature family.
 ///
 /// `pool`, `sigma`, `octaves`, `scales`, `threshold` and `edge_ratio` control
@@ -17,8 +31,8 @@ pub struct Params {
     pub octaves: usize,
     /// Gaussian intervals per octave.
     pub scales: usize,
-    /// Minimum absolute DoG response, in standard-deviation units of the
-    /// clipped image (see the normalisation in `resample`).
+    /// Minimum absolute DoG response, in units of the clipped image's
+    /// root-mean-square deviation from its median (see `resample`).
     pub threshold: f64,
     /// Largest allowed principal-curvature ratio (SIFT's edge test).
     pub edge_ratio: f64,
