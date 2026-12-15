@@ -150,7 +150,7 @@ jobs:
         shell: bash
         run: |
           uv venv --python 3.11 .venv-wheel
-          uv pip install --python .venv-wheel "dist/dogscope-*.whl" \
+          uv pip install --python .venv-wheel dist/dogscope-*.whl \
             pytest hypothesis scipy scikit-image pandas pyarrow fire tifffile
           if [ "$RUNNER_OS" = "Windows" ]; then
             PY=".venv-wheel/Scripts/python"
