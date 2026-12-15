@@ -20,7 +20,9 @@ import numpy as np
 import pandas as pd
 from matplotlib.axes import Axes
 from matplotlib.patches import Circle
+from scipy import ndimage
 
+from benchmarks import datasets
 from dogscope import Blobs, Settings, detect_blobs
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -56,10 +58,10 @@ def _draw_detections(axis: Axes, blobs: Blobs, bright: str, dark: str) -> None:
 
 def montage() -> None:
     """One BBBC006 field out of focus and in focus, and a half-blurred BBBC018 image."""
-    from scipy import ndimage
 
-    from benchmarks import datasets
-    from benchmarks.fetch_bbbc006 import sample_fields
+    # the benchmarks package lives outside src/ and needs the sys.path hook set
+    # at import time above, so this import stays inside the function
+    from benchmarks.fetch_bbbc006 import sample_fields  # noqa: PLC0415
 
     field = sample_fields()[0]
     out_focus = datasets.bbbc006_planes(0, [field])[(field[0], field[1])]

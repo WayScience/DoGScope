@@ -212,11 +212,11 @@ def test_reference_rejects_mismatched_settings(field: np.ndarray) -> None:
 
 
 def test_reference_document_is_validated(tmp_path) -> None:  # noqa: ANN001
-    with pytest.raises(ValueError, match="not a dogscope.reference"):
+    with pytest.raises(ValueError, match=r"not a dogscope.reference"):
         d.Reference.from_dict({"format": "other"})
     path = tmp_path / "bad.json"
     path.write_text("{}")
-    with pytest.raises(ValueError, match="not a dogscope.reference"):
+    with pytest.raises(ValueError, match=r"not a dogscope.reference"):
         d.Reference.load(path)
 
 

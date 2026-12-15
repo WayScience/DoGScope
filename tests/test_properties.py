@@ -84,7 +84,7 @@ def test_power_of_two_gain_changes_nothing(image: np.ndarray, exponent: int) -> 
     try:
         a = d.measure_image(image)
     except ValueError:
-        with pytest.raises(ValueError, match="."):
+        with pytest.raises(ValueError, match=r"."):
             d.measure_image(scaled)
         return
     b = d.measure_image(scaled)
