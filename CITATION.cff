@@ -1,0 +1,211 @@
+# This CITATION.cff file was generated with cffinit.
+# Visit https://bit.ly/cffinit to generate yours today!
+---
+cff-version: 1.2.0
+title: dogscope
+message: >-
+  If you use this software, please cite it using the
+  metadata from the CITATION.cff file. The blob detector follows SIFT, so
+  please also cite Lowe (2004) and Lowe (1999), listed below.
+type: software
+authors:
+  - given-names: Weishan
+    family-names: Li
+    orcid: "https://orcid.org/0009-0001-4643-9372"
+  - given-names: Dave
+    family-names: Bunten
+    orcid: "https://orcid.org/0000-0001-6041-3665"
+  - given-names: Gregory
+    family-names: Way
+    orcid: "https://orcid.org/0000-0002-0503-9348"
+repository-code: "https://github.com/WayScience/DoGScope"
+abstract: >-
+  Whole-image difference-of-Gaussians blob features for image quality control,
+  as per-image table columns. The detection stage follows the scale-space
+  extrema search of the Scale-Invariant Feature Transform (SIFT).
+keywords:
+  - python
+  - rust
+  - webassembly
+  - image quality control
+  - difference of Gaussians
+  - scale-invariant feature transform
+  - microscopy
+license: BSD-3-Clause
+references:
+  - type: article
+    title: "Distinctive Image Features from Scale-Invariant Keypoints"
+    authors:
+      - given-names: David G.
+        family-names: Lowe
+    journal: "International Journal of Computer Vision"
+    volume: 60
+    issue: 2
+    start: 91
+    end: 110
+    year: 2004
+    month: 11
+    doi: "10.1023/B:VISI.0000029664.99615.94"
+  - type: conference-paper
+    title: "Object recognition from local scale-invariant features"
+    authors:
+      - given-names: David G.
+        family-names: Lowe
+    conference:
+      name: "Proceedings of the Seventh IEEE International Conference on Computer Vision"
+    start: 1150
+    end: 1157
+    year: 1999
+    doi: "10.1109/ICCV.1999.790410"
+  - type: article
+    title: "Annotated high-throughput microscopy image sets for validation"
+    notes: "Benchmark data: BBBC006 and BBBC018 (Broad Bioimage Benchmark Collection)."
+    authors:
+      - given-names: Vebjorn
+        family-names: Ljosa
+      - given-names: Katherine L.
+        family-names: Sokolnicki
+      - given-names: Anne E.
+        family-names: Carpenter
+    journal: "Nature Methods"
+    volume: 9
+    issue: 7
+    start: 637
+    year: 2012
+    month: 6
+    doi: "10.1038/nmeth.2083"
+  - type: data
+    title: "HeLaCytoNuc: fluorescence microscopy dataset with segmentation masks for cell nuclei and cytoplasm"
+    notes: "Benchmark data: RODARE record 3001."
+    authors:
+      - given-names: "Trina"
+        family-names: "De"
+        orcid: "https://orcid.org/0000-0003-1111-9851"
+      - given-names: "Adrian"
+        family-names: "Urbanski"
+        orcid: "https://orcid.org/0009-0008-6619-3665"
+      - given-names: "Subasini"
+        family-names: "Thangamani"
+      - given-names: "Maria"
+        family-names: "Wyrzykowska"
+      - given-names: "Artur"
+        family-names: "Yakimovich"
+        orcid: "https://orcid.org/0000-0003-2458-4904"
+    year: 2024
+    doi: "10.14278/rodare.3001"
+    license: CC-BY-4.0
+  - type: article
+    title: "Simultaneous analysis of large-scale RNAi screens for pathogen entry"
+    notes: "Describes how the HeLaCytoNuc images were acquired."
+    authors:
+      - given-names: "Pauli"
+        family-names: "Rämö"
+      - given-names: "Anna"
+        family-names: "Drewek"
+      - given-names: "Cécile"
+        family-names: "Arrieumerlou"
+      - given-names: "Niko"
+        family-names: "Beerenwinkel"
+      - given-names: "Houchaima"
+        family-names: "Ben-Tekaya"
+      - given-names: "Bettina"
+        family-names: "Cardel"
+      - given-names: "Alain"
+        family-names: "Casanova"
+      - given-names: "Raquel"
+        family-names: "Conde-Alvarez"
+      - given-names: "Pascale"
+        family-names: "Cossart"
+      - given-names: "Gábor"
+        family-names: "Csúcs"
+      - given-names: "Simone"
+        family-names: "Eicher"
+      - given-names: "Mario"
+        family-names: "Emmenlauer"
+      - given-names: "Urs"
+        family-names: "Greber"
+      - given-names: "Wolf-Dietrich"
+        family-names: "Hardt"
+      - given-names: "Ari"
+        family-names: "Helenius"
+      - given-names: "Christoph"
+        family-names: "Kasper"
+      - given-names: "Andreas"
+        family-names: "Kaufmann"
+      - given-names: "Saskia"
+        family-names: "Kreibich"
+      - given-names: "Andreas"
+        family-names: "Kühbacher"
+      - given-names: "Peter"
+        family-names: "Kunszt"
+      - given-names: "Shyan Huey"
+        family-names: "Low"
+      - given-names: "Jason"
+        family-names: "Mercer"
+      - given-names: "Daria"
+        family-names: "Mudrak"
+      - given-names: "Simone"
+        family-names: "Muntwiler"
+      - given-names: "Lucas"
+        family-names: "Pelkmans"
+      - given-names: "Javier"
+        family-names: "Pizarro-Cerdá"
+      - given-names: "Michael"
+        family-names: "Podvinec"
+      - given-names: "Eva"
+        family-names: "Pujadas"
+      - given-names: "Bernd"
+        family-names: "Rinn"
+      - given-names: "Vincent"
+        family-names: "Rouilly"
+      - given-names: "Fabian"
+        family-names: "Schmich"
+      - given-names: "Juliane"
+        family-names: "Siebourg-Polster"
+      - given-names: "Berend"
+        family-names: "Snijder"
+      - given-names: "Michael"
+        family-names: "Stebler"
+      - given-names: "Gabriel"
+        family-names: "Studer"
+      - given-names: "Ewa"
+        family-names: "Szczurek"
+      - given-names: "Matthias"
+        family-names: "Truttmann"
+      - given-names: "Christian"
+        family-names: "von Mering"
+      - given-names: "Andreas"
+        family-names: "Vonderheit"
+      - given-names: "Artur"
+        family-names: "Yakimovich"
+      - given-names: "Peter"
+        family-names: "Bühlmann"
+      - given-names: "Christoph"
+        family-names: "Dehio"
+    journal: "BMC Genomics"
+    volume: 15
+    year: 2014
+    month: 12
+    number: "1162"
+    doi: "10.1186/1471-2164-15-1162"
+  - type: software
+    title: "agent-skills"
+    authors:
+      - given-names: Addy
+        family-names: Osmani
+    repository-code: "https://github.com/addyosmani/agent-skills"
+    license: MIT
+  - type: software
+    title: "learning-opportunities"
+    authors:
+      - given-names: Cat
+        family-names: Hicks
+    repository-code: "https://github.com/DrCatHicks/learning-opportunities"
+    license: CC-BY-4.0
+  - type: software
+    title: "simple-english"
+    authors:
+      - given-names: Amin
+        family-names: Boulegroun
+    repository-code: "https://github.com/AminBlg/SimpleEnglish"
+    license: MIT
