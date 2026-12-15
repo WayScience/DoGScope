@@ -356,9 +356,20 @@ def timing(settings: d.Settings | None = None) -> str:
             d.measure_image(image, settings=settings)
             runs.append(time.perf_counter() - start)
         reference_runs = []
+        # forward the non-None detection overrides so both sides detect
+        # identically; grid and pseudocount do not change detections
+        overrides: dict[str, float | int] = settings.overrides()
         for _ in range(3):
             start = time.perf_counter()
-            reference_impl.detect(image.astype(np.float32), pool=pool)
+            reference_impl.detect(
+                image.astype(np.float32),
+                pool=float(overrides.get("pool", 1.0)),
+                sigma=float(overrides.get("sigma", 1.6)),
+                octaves=int(overrides.get("octaves", 4)),
+                scales=int(overrides.get("scales", 3)),
+                threshold=float(overrides.get("threshold", 0.05)),
+                edge_ratio=float(overrides.get("edge_ratio", 10.0)),
+            )
             reference_runs.append(time.perf_counter() - start)
         rows.append(
             {

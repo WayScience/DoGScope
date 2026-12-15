@@ -113,9 +113,12 @@ pub fn percentile_in_place(data: &mut [f32], q: f64) -> f64 {
 /// intensity percentiles, so stray saturated pixels cannot dominate. The
 /// clipped values are then centered on their median and divided by their
 /// root-mean-square deviation from that median. Percentiles bound the clip but
-/// do not set the scale, so sparse images and differences in confluence do not
-/// stretch the background. The result is invariant to a multiplicative gain or
-/// an additive offset, and a constant image maps to zeros.
+/// do not set the scale, so confluence differences do not stretch the
+/// background. Very sparse images are a limit: when fewer than about 0.5% of
+/// pixels differ from the background, clipping can flatten the whole image to
+/// zeros, and just above that boundary values grow very large. The result is
+/// invariant to a multiplicative gain or an additive offset, and a constant
+/// image maps to zeros.
 pub fn normalize_robust(src: &[f32]) -> Vec<f32> {
     let mut scratch = src.to_vec();
     let low = percentile_in_place(&mut scratch, 0.5);

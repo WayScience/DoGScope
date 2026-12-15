@@ -2,7 +2,7 @@
 
 Whole-image difference-of-Gaussians (DoG) blob features for image quality control, as a table of per-image columns.
 
-dogscope finds bright-centered and dark-centered blobs at several scales in a whole image, then summarises them as a small family of `DoG_*` image-level columns. The output is plain tabular data: one row per image, with columns named `DoG_<Measure>_<ImageName>`. Note that `<ImageName>` is a channel suffix you choose (for example `DNA`), not an image identifier, and the Python functions return plain dicts without row keys, so keep your own join key (well, site, or filename) when you call `measure_batch`. The `table` CLI command adds `ImageNumber` and `FileName_<name>` columns for that. The goal is to flag fields of view with a problem (out of focus, wrong cell size or density, uneven coverage) before single-cell profiling.
+dogscope finds bright-centered and dark-centered blobs at several scales in a whole image, then summarises them as a small family of `DoG_*` image-level columns. The output is plain tabular data: one row per image, with columns named `DoG_<Measure>_<ImageName>`. Note that `<ImageName>` is a channel suffix you choose (for example `DNA`), not an image identifier, and the Python functions return plain dicts without row keys, so keep your own join key (well, site, or filename) when you call `measure_batch`. The `table` CLI command adds `ImageNumber` and `FileName_<name>` columns: `ImageNumber` counts rows within one run and `FileName_<name>` holds only the basename, so neither is guaranteed unique across a run with `a/x.tif,b/x.tif`; for joining, keep a unique key of your own that maps back to the inputs. The goal is to flag fields of view with a problem (out of focus, wrong cell size or density, uneven coverage) before single-cell profiling.
 
 The core is Rust. It is exposed to Python (PyO3, one wheel per platform for Python 3.11 and newer) and to WebAssembly. The same Rust code runs in all three, and tests check that they agree.
 
@@ -38,23 +38,23 @@ All columns are `DoG_<Measure>_<ImageName>`. Missing values (for example a ratio
 | -------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
 | `BrightBlobCount`, `DarkBlobCount`                                         | Blobs with a locally bright or dark center                                                                        |
 | `BrightBlobDensity`, `DarkBlobDensity`                                     | The same, per 10,000 source pixels                                                                                |
-| `DarkBrightRatio`                                                          | `(dark + 0.5) / (bright + 0.5)`; `nan` with no blobs                                                              |
+| `DarkBrightRatio`                                                          | `(dark + pseudocount) / (bright + pseudocount)`, with `pseudocount` 0.5 by default; `nan` when there are no blobs |
 | `BrightBlobMeanResponse`, `DarkBlobMeanResponse`                           | Mean absolute DoG response (contrast of the blobs)                                                                |
 | `BrightBlobMeanSigma`, `DarkBlobMeanSigma`                                 | Geometric-mean blob size, in source pixels                                                                        |
-| `PatchDensityCV`                                                           | Coefficient of variation of blob counts over a 4 x 4 grid of patches                                              |
-| `PatchEmptyFraction`                                                       | Fraction of grid patches with no blobs                                                                            |
+| `PatchDensityCV`                                                           | Coefficient of variation of blob counts over a grid of patches (4 x 4 by default, configurable via `grid`)        |
+| `PatchEmptyFraction`                                                       | Fraction of grid patches with no blobs (same patch grid as `PatchDensityCV`)                                      |
 | `DoG_BrightBlobJS_<name>`, `DoG_DarkBlobJS_<name>`                         | Only with a reference: Jensen-Shannon distance (0 to 1) between this image's blob-scale histogram and a reference |
 | `DoG_BrightBlobScaleCount_<name>_<n>`, `DoG_DarkBlobScaleCount_<name>_<n>` | Only with `scale_columns=True`: counts per scale bin, `n` from 1                                                  |
 
 ![DoG detections on a BBBC006 field out of focus and in focus, and on a BBBC018 image before and after half-field blur](docs/src/_static/figures/dogscope_montage.png)
 
-Intensities are clipped at each image's own 0.5th and 99.5th percentiles, then standardized by subtracting the median and dividing by the root-mean-square deviation of the clipped values, so the results do not depend on the camera's units, offset or gain and sparse images are not stretched. A power-of-two gain changes nothing at all.
+Intensities are clipped at each image's own 0.5th and 99.5th percentiles, then standardized by subtracting the median and dividing by the root-mean-square deviation of the clipped values, so the results do not depend on the camera's units, offset or gain. Very sparse images are a limit of this bounding: when bright objects cover under about 0.5% of pixels the clip can flatten the image to zeros, and just above that boundary values grow very large. A power-of-two gain changes nothing at all.
 
 ### How blobs are found
 
 The detector is the scale-space extrema stage of the Scale-Invariant Feature Transform (SIFT) of Lowe ([1999](https://doi.org/10.1109/ICCV.1999.790410); [2004](https://doi.org/10.1023/B:VISI.0000029664.99615.94)), applied to a whole image. dogscope keeps the sign of each extremum, and leaves out the parts of SIFT that build keypoint descriptors: sub-pixel refinement, orientation assignment and descriptors are not used.
 
-1. Clip intensities at the image's own 0.5th and 99.5th intensity percentiles, then standardise: subtract the median and divide by the root-mean-square deviation of the clipped values. This bounding keeps gain changes and stray saturated pixels from dominating, without stretching sparse images.
+1. Clip intensities at the image's own 0.5th and 99.5th intensity percentiles, then standardise: subtract the median and divide by the root-mean-square deviation of the clipped values. This bounding keeps gain changes and stray saturated pixels from dominating. Very sparse images deserve care: when fewer than about 0.5% of pixels differ from the background, clipping can flatten the whole image to zeros, and just above that boundary values grow very large.
 1. Optionally area-average down by `pool` (default 1, no pooling).
 1. Build a SIFT-style pyramid (Lowe 2004, section 3): 4 octaves of 3 Gaussian intervals, starting at sigma 1.6, halving the image each octave.
 1. Take differences of neighbouring Gaussian images, coarser minus finer, so a bright center gives a negative response.
