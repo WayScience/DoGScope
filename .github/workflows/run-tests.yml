@@ -117,16 +117,23 @@ jobs:
         include:
           - runner: ubuntu-26.04
             target: x86_64
+            cross: false
           - runner: ubuntu-24.04-arm
             target: aarch64
+            cross: false
           - runner: macos-26
             target: aarch64
+            cross: false
           # macos-13 (the last Intel runner) is retired, so build the Intel
-          # wheel by cross-compiling from the arm64 runner.
+          # wheel by cross-compiling from the arm64 runner. The smoke test
+          # needs a matching interpreter, so it only runs where the wheel
+          # matches the runner.
           - runner: macos-26
             target: x86_64
+            cross: true
           - runner: windows-2022
             target: x64
+            cross: false
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
@@ -147,6 +154,7 @@ jobs:
           args: --release --locked --out dist
           manylinux: auto
       - name: Smoke test the built wheel
+        if: ${{ !matrix.cross }}
         shell: bash
         run: |
           uv venv --python 3.11 .venv-wheel
@@ -160,6 +168,12 @@ jobs:
           "$PY" -c "import dogscope; print(dogscope.__version__)"
           # clear the repository's coverage addopts, which need pytest-cov
           "$PY" -m pytest -q -p no:cacheprovider -o addopts="" --no-header tests
+      - name: Check the cross-built wheel
+        if: ${{ matrix.cross }}
+        shell: bash
+        run: |
+          ls dist
+          unzip -l dist/dogscope-*.whl | grep "_native"
   # Build the docs with warnings as errors on every PR, because the deploy
   # workflow only runs after a merge to main.
   docs_build:
