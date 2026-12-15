@@ -56,7 +56,7 @@ def workspace_copy(tmp_path: Path) -> Path:
 
 
 def run_sync(work: Path, *args: str) -> subprocess.CompletedProcess[str]:
-    env = {**os.environ, "CARGO_NET_OFFLINE": "true"}
+    env = {**os.environ}
     return subprocess.run(
         [sys.executable, str(SCRIPT), *args],
         cwd=work,
