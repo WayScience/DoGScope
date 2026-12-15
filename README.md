@@ -2,7 +2,7 @@
 
 Whole-image difference-of-Gaussians (DoG) blob features for image quality control, as a table of per-image columns.
 
-dogscope finds bright-centred and dark-centred blobs at several scales in a whole image, then summarises them as a small family of `DoG_*` image-level columns. The output is plain tabular data: one row per image, with columns named `DoG_<Measure>_<ImageName>`, so it joins to any other per-image table on the image name. The goal is to flag fields of view with a problem (out of focus, wrong cell size or density, uneven coverage) before single-cell profiling.
+dogscope finds bright-centered and dark-centered blobs at several scales in a whole image, then summarises them as a small family of `DoG_*` image-level columns. The output is plain tabular data: one row per image, with columns named `DoG_<Measure>_<ImageName>`, so it joins to any other per-image table on the image name. The goal is to flag fields of view with a problem (out of focus, wrong cell size or density, uneven coverage) before single-cell profiling.
 
 The core is Rust. It is exposed to Python (PyO3, one wheel per platform for Python 3.11 and newer) and to WebAssembly. The same Rust code runs in all three, and tests check that they agree.
 
@@ -34,31 +34,33 @@ dogscope table --images "plate/*.tif" --name DNA --reference dna_reference.json 
 
 All columns are `DoG_<Measure>_<ImageName>`. Missing values (for example a ratio when an image has no blobs) are `nan` in Python and `null` in JSON and WebAssembly output.
 
-| Measure                                              | Meaning                                                                                                           |
-| ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `BrightBlobCount`, `DarkBlobCount`                   | Blobs with a locally bright or dark centre                                                                        |
-| `BrightBlobDensity`, `DarkBlobDensity`               | The same, per 10,000 source pixels                                                                                |
-| `DarkBrightRatio`                                    | `(dark + 0.5) / (bright + 0.5)`; `nan` with no blobs                                                              |
-| `BrightBlobMeanResponse`, `DarkBlobMeanResponse`     | Mean absolute DoG response (contrast of the blobs)                                                                |
-| `BrightBlobMeanSigma`, `DarkBlobMeanSigma`           | Geometric-mean blob size, in source pixels                                                                        |
-| `PatchDensityCV`                                     | Coefficient of variation of blob counts over a 4 x 4 grid of patches                                              |
-| `PatchEmptyFraction`                                 | Fraction of grid patches with no blobs                                                                            |
-| `BrightBlobJS`, `DarkBlobJS`                         | Only with a reference: Jensen-Shannon distance (0 to 1) between this image's blob-scale histogram and a reference |
-| `BrightBlobScaleCount_<n>`, `DarkBlobScaleCount_<n>` | Only with `scale_columns=True`: counts per scale bin, `n` from 1                                                  |
+| Measure                                                      | Meaning                                                                                                           |
+| ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| `BrightBlobCount`, `DarkBlobCount`                           | Blobs with a locally bright or dark center                                                                        |
+| `BrightBlobDensity`, `DarkBlobDensity`                       | The same, per 10,000 source pixels                                                                                |
+| `DarkBrightRatio`                                            | `(dark + 0.5) / (bright + 0.5)`; `nan` with no blobs                                                              |
+| `BrightBlobMeanResponse`, `DarkBlobMeanResponse`             | Mean absolute DoG response (contrast of the blobs)                                                                |
+| `BrightBlobMeanSigma`, `DarkBlobMeanSigma`                   | Geometric-mean blob size, in source pixels                                                                        |
+| `PatchDensityCV`                                             | Coefficient of variation of blob counts over a 4 x 4 grid of patches                                              |
+| `PatchEmptyFraction`                                         | Fraction of grid patches with no blobs                                                                            |
+| `DoG_BrightBlobJS_<name>`, `DoG_DarkBlobJS_<name>`           | Only with a reference: Jensen-Shannon distance (0 to 1) between this image's blob-scale histogram and a reference |
+| `DoG_BrightBlobScaleCount_<n>`, `DoG_DarkBlobScaleCount_<n>` | Only with `scale_columns=True`: counts per scale bin, `n` from 1                                                  |
 
-Intensities are rescaled by each image's own 0.5th and 99.5th percentiles before detection, so the results do not depend on the camera's units, offset or gain. A power-of-two gain changes nothing at all.
+![DoG detections on a BBBC006 field out of focus and in focus, and on a BBBC018 image before and after half-field blur](docs/src/_static/figures/dogscope_montage.png)
+
+Intensities are clipped at each image's own 0.5th and 99.5th percentiles, then standardized against the median and standard deviation of the clipped values, so the results do not depend on the camera's units, offset or gain and sparse images are not stretched. A power-of-two gain changes nothing at all.
 
 ### How blobs are found
 
 The detector is the scale-space extrema stage of the Scale-Invariant Feature Transform (SIFT) of Lowe ([1999](https://doi.org/10.1109/ICCV.1999.790410); [2004](https://doi.org/10.1023/B:VISI.0000029664.99615.94)), applied to a whole image. dogscope keeps the sign of each extremum, and leaves out the parts of SIFT that build keypoint descriptors: sub-pixel refinement, orientation assignment and descriptors are not used.
 
-1. Rescale to `[0, 1]` using the 0.5th to 99.5th percentiles.
+1. Clip intensities at the image's own 0.5th and 99.5th intensity percentiles, then standardise: subtract the median and divide by the standard deviation of the clipped values. This bounding keeps gain changes and stray saturated pixels from dominating, without stretching sparse images.
 1. Optionally area-average down by `pool` (default 1, no pooling).
 1. Build a SIFT-style pyramid (Lowe 2004, section 3): 4 octaves of 3 Gaussian intervals, starting at sigma 1.6, halving the image each octave.
-1. Take differences of neighbouring Gaussian images, coarser minus finer, so a bright centre gives a negative response.
-1. Keep 26-neighbour extrema (in space and scale) with `|response| >= 0.005` that pass SIFT's edge test (Lowe 2004, section 4; curvature ratio 10).
+1. Take differences of neighbouring Gaussian images, coarser minus finer, so a bright center gives a negative response.
+1. Keep 26-neighbour extrema (in space and scale) with `|response| >= 0.05` (in standard-deviation units of the clipped image) that pass SIFT's edge test (Lowe 2004, section 4; curvature ratio 10).
 
-The image must be large enough for the octaves: its shortest pooled side must be at least `11 * 2**(octaves - 1)` pixels (88 at the defaults). Smaller images raise a `ValueError` that says so.
+The image must be large enough for the octaves: its shortest pooled side must be at least `5 * 2**(octaves - 1)` pixels (40 at the defaults). Smaller images raise a `ValueError` that says so.
 
 ### References and the JS columns
 
@@ -66,19 +68,19 @@ The image must be large enough for the octaves: its shortest pooled side must be
 
 ## Benchmarks on public data
 
-Everything below uses public data only, downloaded on demand and never redistributed: [BBBC006](https://bbbc.broadinstitute.org/BBBC006) (out-of-focus U2OS z-stacks, copyright waived), [BBBC018](https://bbbc.broadinstitute.org/BBBC018) (HT29, CC BY-NC-SA 3.0) and [RODARE 3001](https://rodare.hzdr.de/record/3001) (HeLa, CC-BY-4.0). Run them with `uv run poe benchmark`; tables and CSVs are in `benchmarks/results/`. Detail and caveats: [docs/src/benchmarks.md](docs/src/benchmarks.md).
+Everything below uses public data only, downloaded on demand and never redistributed: [BBBC006](https://bbbc.broadinstitute.org/BBBC006) (out-of-focus U2OS z-stacks, copyright waived), [BBBC018](https://bbbc.broadinstitute.org/BBBC018) (HT29, CC BY-NC-SA 3.0) and [RODARE 3001](https://rodare.hzdr.de/record/3001) (HeLa, CC-BY-4.0). Run them with `uv run poe benchmark`; results are parquet tables in `benchmarks/results/`, read with `pandas.read_parquet`. Detail, figures and caveats: [docs/src/benchmarks.md](docs/src/benchmarks.md).
 
-- **Real defocus (BBBC006, 32 fields x 34 planes, expert labels).** Separating in-focus from out-of-focus planes, `BrightBlobMeanSigma` reaches AUC 0.94 across fields, against 0.86 for the Laplacian-variance and normalised-variance baselines (within a field: 0.96 against 0.95). `BrightBlobJS` needs a reference fitted on other fields, so it is scored on 16 held-out fields. There it is no better than Laplacian variance across fields (0.87 against 0.90) and a small step ahead within a field (0.97 against 0.96). The benchmarks page has the matched comparison.
-- **Synthetic blur, noise and clipping (BBBC018, RODARE).** For mild blur, noise and clipping, plain Laplacian variance is the better detector (AUC near 1.0 at blur sigma 1). The DoG scale features (`MeanSigma`, `JS`) catch blur of sigma 4 (AUC 0.96 to 1.0) and mostly sigma 2 (0.7 to 1.0, JS columns 0.79 to 0.97). On half-field blur the best DoG feature ties Laplacian variance on BBBC018 (0.87 against 0.89) and beats it on RODARE (0.94 against 0.84). Sigma-1 blur is not detected reliably (up to 0.8 on RODARE; about 0.6 on BBBC018, where chance is about 0.56).
-- **Cell density is mixed in.** Blob counts follow the dataset's own nucleus counts (Spearman 0.89 at focus), so counts partly measure biology. Blob size and the JS distance are the cleaner quality signals.
-- **Speed.** About 25 to 35 ms per 520 x 696 image on one core, roughly 6 to 7 times faster than an equivalent NumPy/SciPy implementation, and about 9 times faster again with a thread pool.
+- **Real defocus (BBBC006, 32 fields x 34 planes, expert labels).** Separating in-focus from out-of-focus planes, `BrightBlobMeanSigma` reaches AUC 0.94 across fields, against 0.86 for the Laplacian-variance and normalised-variance baselines (within a field: 0.96 against 0.95). `BrightBlobJS` needs a reference fitted on other fields, so it is scored on 16 held-out fields. There it is no better than Laplacian variance across fields (0.87 against 0.90) and better within a field (0.98 against 0.96). The benchmarks page has the matched comparison.
+- **Synthetic blur, noise and clipping (BBBC018, RODARE).** For mild blur, noise and clipping, plain Laplacian variance is the better detector (AUC near 1.0 at blur sigma 1). The DoG scale features (`MeanSigma`, `JS`) catch blur of sigma 4 (AUC 0.96 to 1.0) and mostly sigma 2 (0.7 to 1.0, JS columns 0.79 to 0.97). On half-field blur the best DoG feature ties Laplacian variance on BBBC018 and beats it on RODARE (0.94 against 0.84). Sigma-1 blur is not detected reliably (up to 0.8 on RODARE; about 0.6 on BBBC018, where chance is about 0.56).
+- **Cell density is mixed in.** Blob counts follow the dataset's own nucleus counts (Spearman 0.88 at focus), so counts partly measure biology. Blob size and the JS distance are the cleaner quality signals.
+- **Speed.** About 18 to 24 ms per 520 x 696 image on one core, roughly 6 to 7 times faster than an equivalent NumPy/SciPy implementation, and about 7 times faster again with a thread pool.
 
 Treat dogscope as a complement to a sharpness metric, not a replacement.
 
 ## Known limits
 
 - Blob counts depend on cell density and on the threshold. Compare like with like (same stain, magnification, pixel size), and use a reference per channel.
-- Because of the percentile rescaling, the brightest 0.5% of pixels are clipped. Very bright, saturated objects can become flat-topped and lose their centre extremum.
+- Because of the percentile rescaling, the brightest 0.5% of pixels are clipped. Very bright, saturated objects can become flat-topped and lose their center extremum.
 - `pool=1` is the default because it was better overall on 500 to 700 px images (see the `pool=2` comparison in the benchmarks page, where dark-blob features were better). For much larger images, `pool=2` is faster and favours larger structures; check it on your data.
 - Settings change what is detected. Defaults were checked on 520 x 696 fluorescence nuclei and actin, not on every stain.
 

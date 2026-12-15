@@ -4,20 +4,20 @@ AUC is direction-free (0.5 = no separation, 1 = perfect) for in-focus (z 11-23) 
 
 | feature                        | higher_when_in_focus | pooled_auc | within_field_auc_mean | within_field_auc_min | spearman_vs_abs_z_offset |
 | :----------------------------- | :------------------- | ---------: | --------------------: | -------------------: | -----------------------: |
-| BrightBlobCount                | True                 |       0.76 |                 0.961 |                0.745 |                   -0.466 |
-| DarkBlobCount                  | True                 |      0.818 |                  0.94 |                0.679 |                   -0.521 |
-| BrightBlobDensity              | True                 |       0.76 |                 0.961 |                0.745 |                   -0.466 |
-| DarkBlobDensity                | True                 |      0.818 |                  0.94 |                0.679 |                   -0.521 |
-| DarkBrightRatio                | True                 |      0.805 |                 0.828 |                0.502 |                   -0.452 |
-| BrightBlobMeanResponse         | True                 |      0.688 |                  0.82 |                0.564 |                   -0.436 |
-| DarkBlobMeanResponse           | True                 |      0.585 |                 0.693 |                 0.52 |                   -0.255 |
-| BrightBlobMeanSigma            | False                |      0.943 |                 0.961 |                0.731 |                    0.759 |
-| DarkBlobMeanSigma              | False                |      0.855 |                 0.881 |                0.718 |                    0.497 |
-| PatchDensityCV                 | True                 |      0.559 |                 0.795 |                0.524 |                   -0.067 |
-| PatchEmptyFraction             | True                 |      0.503 |                 0.568 |                  0.5 |                    0.007 |
+| BrightBlobCount                | True                 |      0.758 |                 0.962 |                 0.74 |                   -0.481 |
+| DarkBlobCount                  | True                 |      0.834 |                 0.946 |                0.672 |                   -0.589 |
+| BrightBlobDensity              | True                 |      0.758 |                 0.962 |                 0.74 |                   -0.481 |
+| DarkBlobDensity                | True                 |      0.834 |                 0.946 |                0.672 |                   -0.589 |
+| DarkBrightRatio                | True                 |      0.843 |                  0.87 |                0.515 |                    -0.57 |
+| BrightBlobMeanResponse         | True                 |      0.682 |                 0.773 |                0.502 |                   -0.406 |
+| DarkBlobMeanResponse           | False                |      0.712 |                 0.858 |                0.542 |                    0.408 |
+| BrightBlobMeanSigma            | False                |      0.943 |                 0.958 |                0.734 |                     0.79 |
+| DarkBlobMeanSigma              | False                |       0.92 |                 0.951 |                0.711 |                    0.687 |
+| PatchDensityCV                 | True                 |      0.588 |                 0.826 |                0.564 |                   -0.131 |
+| PatchEmptyFraction             | True                 |      0.503 |                 0.558 |                  0.5 |                    0.001 |
 | Baseline_LaplacianVariance     | True                 |      0.859 |                 0.951 |                0.718 |                   -0.584 |
 | Baseline_NormalizedVariance    | True                 |      0.857 |                 0.944 |                0.692 |                   -0.641 |
-| BrightBlobJS (held-out fields) | False                |      0.873 |                 0.974 |                0.934 |                    0.673 |
-| DarkBlobJS (held-out fields)   | False                |      0.827 |                 0.888 |                0.297 |                    0.492 |
+| BrightBlobJS (held-out fields) | False                |      0.873 |                 0.975 |                0.949 |                    0.685 |
+| DarkBlobJS (held-out fields)   | False                |      0.848 |                 0.899 |                0.122 |                    0.554 |
 
-Spearman(BrightBlobCount, dataset nucleus count) at z=16: 0.891 over 32 fields.
+Spearman(BrightBlobCount, dataset nucleus count) at z=16: 0.878 over 32 fields.

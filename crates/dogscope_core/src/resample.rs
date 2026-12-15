@@ -106,20 +106,40 @@ pub fn percentile_in_place(data: &mut [f32], q: f64) -> f64 {
     }
 }
 
-/// Robustly rescale to `[0, 1]` using the 0.5th and 99.5th percentiles.
-/// A constant image maps to zeros.
-pub fn normalize_percentile(src: &[f32]) -> Vec<f32> {
+/// Robustly standardise intensities to standard-deviation units.
+///
+/// Extreme values are first clipped to the image's own 0.5th and 99.5th
+/// intensity percentiles, so stray saturated pixels cannot dominate. The
+/// clipped values are then centered on their median and divided by their
+/// root-mean-square deviation from that median. Percentiles bound the clip but
+/// do not set the scale, so sparse images and differences in confluence do not
+/// stretch the background. The result is invariant to a multiplicative gain or
+/// an additive offset, and a constant image maps to zeros.
+pub fn normalize_robust(src: &[f32]) -> Vec<f32> {
     let mut scratch = src.to_vec();
     let low = percentile_in_place(&mut scratch, 0.5);
     let high = percentile_in_place(&mut scratch, 99.5);
     if high > low {
-        let range = high - low;
-        src.iter()
-            .map(|value| ((f64::from(*value) - low) / range).clamp(0.0, 1.0) as f32)
-            .collect()
-    } else {
-        vec![0.0; src.len()]
+        let clipped: Vec<f64> = src
+            .iter()
+            .map(|value| f64::from(*value).max(low).min(high))
+            .collect();
+        let mut middle = scratch.clone();
+        let median = percentile_in_place(&mut middle, 50.0);
+        let variance = clipped
+            .iter()
+            .map(|value| (value - median) * (value - median))
+            .sum::<f64>()
+            / clipped.len() as f64;
+        let deviation = variance.sqrt();
+        if deviation > 0.0 {
+            return clipped
+                .iter()
+                .map(|value| ((value - median) / deviation) as f32)
+                .collect();
+        }
     }
+    vec![0.0; src.len()]
 }
 
 #[cfg(test)]
@@ -177,12 +197,38 @@ mod tests {
     fn normalisation_is_affine_invariant() {
         let src: Vec<f32> = (0..500).map(|v| ((v * 31) % 97) as f32).collect();
         let shifted: Vec<f32> = src.iter().map(|v| v * 4.0 + 100.0).collect();
-        let a = normalize_percentile(&src);
-        let b = normalize_percentile(&shifted);
+        let a = normalize_robust(&src);
+        let b = normalize_robust(&shifted);
         for (x, y) in a.iter().zip(&b) {
             assert!((x - y).abs() < 1e-6);
         }
-        assert!(a.iter().all(|v| (0.0..=1.0).contains(v)));
-        assert!(normalize_percentile(&[3.0; 10]).iter().all(|v| *v == 0.0));
+        // standardised: median-centered, and the population standard deviation
+        // of the clipped values is one by construction
+        let mean = a.iter().sum::<f32>() / a.len() as f32;
+        assert!(mean.abs() < 5e-3, "{mean}");
+        let mid = percentile_in_place(&mut a.clone(), 50.0);
+        let variance = a
+            .iter()
+            .map(|v| {
+                let deviation = f64::from(*v) - mid;
+                deviation * deviation
+            })
+            .sum::<f64>()
+            / a.len() as f64;
+        assert!((variance.sqrt() - 1.0).abs() < 1e-3, "{variance}");
+        assert!(normalize_robust(&[3.0; 10]).iter().all(|v| *v == 0.0));
+    }
+
+    #[test]
+    fn normalisation_clips_outliers_before_scaling() {
+        // one huge outlier must not stretch the bulk of the image
+        let mut src: Vec<f32> = vec![100.0; 100];
+        src[0] = 1_000_000.0;
+        let normalised = normalize_robust(&src);
+        // 99 of 100 pixels clip to the same value: the standard deviation comes
+        // only from the single clipped-out pixel, so the background still maps
+        // near zero, not to a stretched range
+        let median = normalised[1];
+        assert!(median.abs() < 0.1, "{median}");
     }
 }

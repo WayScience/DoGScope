@@ -2,9 +2,9 @@
 Independent NumPy/SciPy/scikit-image implementation of the dogscope detector.
 
 This exists only to check the Rust core. It is written from the algorithm
-description (percentile normalisation, area pooling, SIFT-style Gaussian and DoG
-pyramid, 26-neighbour extrema, Hessian edge test), using library routines rather
-than the hand-written kernels in ``crates/dogscope_core``.
+description (robust intensity standardisation, area pooling, SIFT-style Gaussian
+and DoG pyramid, 26-neighbour extrema, Hessian edge test), using library
+routines rather than the hand-written kernels in ``crates/dogscope_core``.
 """
 
 from __future__ import annotations
@@ -13,7 +13,21 @@ import numpy as np
 from scipy import ndimage
 from skimage.transform import resize_local_mean
 
-BORDER = 5
+BORDER = 2
+
+
+def _standardize(image: np.ndarray) -> np.ndarray:
+    """Clip at the 0.5th/99.5th percentiles, center on the median, scale to RMS."""
+    low, high = np.percentile(image, [0.5, 99.5])
+    if high <= low:
+        return np.zeros_like(image, dtype=np.float32)
+    clipped = np.clip(image, low, high).astype(np.float64)
+    median = float(np.median(clipped))
+    # root-mean-square deviation from the median, as in the Rust core
+    deviation = float(np.sqrt(((clipped - median) ** 2).mean()))
+    if deviation <= 0:
+        return np.zeros_like(image, dtype=np.float32)
+    return ((clipped - median) / deviation).astype(np.float32)
 
 
 def detect(
@@ -23,17 +37,12 @@ def detect(
     sigma: float = 1.6,
     octaves: int = 4,
     scales: int = 3,
-    threshold: float = 0.005,
+    threshold: float = 0.05,
     edge_ratio: float = 10.0,
 ) -> np.ndarray:
     """Return an (n, 5) float64 array: x_px, y_px, sigma_px, response, scale_bin."""
     height, width = image.shape
-    image = image.astype(np.float32)
-    low, high = np.percentile(image, [0.5, 99.5])
-    if high > low:
-        image = np.clip((image - low) / (high - low), 0, 1).astype(np.float32)
-    else:
-        image = np.zeros_like(image)
+    image = _standardize(image.astype(np.float32))
 
     new_h = max(int(np.floor(height / pool + 0.5)), 1)
     new_w = max(int(np.floor(width / pool + 0.5)), 1)
@@ -63,25 +72,25 @@ def detect(
         if h > 2 * BORDER and w > 2 * BORDER:
             for layer in range(1, scales + 1):
                 cube = stack[layer - 1 : layer + 2]
-                centre = cube[1]
+                center = cube[1]
                 mx = ndimage.maximum_filter(cube, size=3, mode="nearest")[1]
                 mn = ndimage.minimum_filter(cube, size=3, mode="nearest")[1]
-                # strictness: the centre must not tie with any neighbour
+                # strictness: the center must not tie with any neighbour
                 ys, xs = np.nonzero(
-                    (np.abs(centre) >= np.float32(threshold))
-                    & ((centre == mx) | (centre == mn))
+                    (np.abs(center) >= np.float32(threshold))
+                    & ((center == mx) | (center == mn))
                 )
                 for y, x in zip(ys, xs):
                     if not (BORDER <= y < h - BORDER and BORDER <= x < w - BORDER):
                         continue
                     neigh = cube[:, y - 1 : y + 2, x - 1 : x + 2].ravel()
-                    value = centre[y, x]
+                    value = center[y, x]
                     others = np.delete(neigh, 13)
-                    if centre[y, x] > 0 and not np.all(value > others):
+                    if center[y, x] > 0 and not np.all(value > others):
                         continue
-                    if centre[y, x] < 0 and not np.all(value < others):
+                    if center[y, x] < 0 and not np.all(value < others):
                         continue
-                    c = centre
+                    c = center
                     dxx = c[y, x + 1] + c[y, x - 1] - 2 * c[y, x]
                     dyy = c[y + 1, x] + c[y - 1, x] - 2 * c[y, x]
                     dxy = (

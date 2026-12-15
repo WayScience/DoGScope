@@ -119,6 +119,7 @@ pub fn measure(
         dark: r.dark.clone(),
         bright_images: 0,
         dark_images: 0,
+        settings: None,
     });
     let measurement = dogscope_core::measure(pixels, width, height, &params, reference.as_ref())
         .map_err(error)?;

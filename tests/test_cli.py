@@ -2,13 +2,13 @@
 Tests for the cli module.
 """
 
-import csv
 import json
 import subprocess
 import sys
 from pathlib import Path
 
 import numpy as np
+import pandas as pd
 import pytest
 
 from tests.conftest import make_field
@@ -54,7 +54,7 @@ def test_reference_then_table(images: list[Path], tmp_path: Path) -> None:
     assert fit.returncode == 0, fit.stderr
     assert "from 3 images" in fit.stdout
 
-    out = tmp_path / "Image.csv"
+    out = tmp_path / "Image.parquet"
     table = run(
         "table",
         f"--images={tmp_path}/field*.npy",
@@ -63,10 +63,10 @@ def test_reference_then_table(images: list[Path], tmp_path: Path) -> None:
         f"--reference={ref}",
     )
     assert table.returncode == 0, table.stderr
-    rows = list(csv.DictReader(out.open()))
-    assert [r["ImageNumber"] for r in rows] == ["1", "2", "3"]
-    assert rows[0]["FileName_DNA"] == "field0.npy"
-    assert 0 <= float(rows[0]["DoG_BrightBlobJS_DNA"]) <= 1
+    rows = pd.read_parquet(out)
+    assert list(rows.ImageNumber) == [1, 2, 3]
+    assert rows.FileName_DNA.iloc[0] == "field0.npy"
+    assert 0 <= float(rows.DoG_BrightBlobJS_DNA.iloc[0]) <= 1
 
 
 def test_bad_settings_fail_cleanly(images: list[Path]) -> None:

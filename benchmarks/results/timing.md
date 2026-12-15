@@ -2,8 +2,8 @@
 
 | image                  | rust_ms_median | scipy_reference_ms_median | speedup |
 | :--------------------- | -------------: | ------------------------: | ------: |
-| BBBC018 512x512        |          24.83 |                    181.77 |    7.32 |
-| RODARE 520x696         |          33.02 |                    199.01 |    6.03 |
-| BBBC006 520x696 16-bit |          31.21 |                    207.27 |    6.64 |
+| BBBC018 512x512        |          17.59 |                    123.85 |    7.04 |
+| RODARE 520x696         |          23.15 |                    143.68 |    6.21 |
+| BBBC006 520x696 16-bit |          23.73 |                    158.03 |    6.66 |
 
-64 images with 1 thread: 2.11 s; default thread pool: 0.24 s (8.9x).
+64 images with 1 thread: 1.62 s; default thread pool: 0.22 s (7.3x).

@@ -19,9 +19,9 @@ pub const DENSITY_AREA_PX: f64 = 10_000.0;
 pub struct Measurement {
     pub width: usize,
     pub height: usize,
-    /// Bright-centre blob counts per scale bin.
+    /// Bright-center blob counts per scale bin.
     pub bright_counts: Vec<u32>,
-    /// Dark-centre blob counts per scale bin.
+    /// Dark-center blob counts per scale bin.
     pub dark_counts: Vec<u32>,
     /// Bright blobs per 10,000 source pixels.
     pub bright_density: f64,
@@ -45,6 +45,8 @@ pub struct Measurement {
     pub bright_js: Option<f64>,
     /// JS distance of dark scales to a reference; `None` without a reference.
     pub dark_js: Option<f64>,
+    /// Settings the blobs were detected with.
+    pub params: Params,
 }
 
 /// Per-sign running statistics.
@@ -160,15 +162,16 @@ impl Measurement {
             dark_counts: dark.counts,
             bright_js: None,
             dark_js: None,
+            params: params.clone(),
         })
     }
 
-    /// Total bright-centre blobs.
+    /// Total bright-center blobs.
     pub fn bright_count(&self) -> u32 {
         self.bright_counts.iter().sum()
     }
 
-    /// Total dark-centre blobs.
+    /// Total dark-center blobs.
     pub fn dark_count(&self) -> u32 {
         self.dark_counts.iter().sum()
     }
@@ -182,6 +185,15 @@ impl Measurement {
                  use matching octaves and scales",
                 reference.bright.len()
             )));
+        }
+        if let Some(fitted) = &reference.settings {
+            if *fitted != self.params {
+                return Err(Error::ReferenceMismatch(format!(
+                    "reference was fitted with {fitted:?} but the measurement \
+                     uses {:?}; refit the reference or match settings",
+                    self.params
+                )));
+            }
         }
         self.bright_js = Some(js_distance(&self.bright_counts, &reference.bright));
         self.dark_js = Some(js_distance(&self.dark_counts, &reference.dark));
@@ -372,7 +384,7 @@ mod tests {
         assert!((reference.bright[1] - 0.25).abs() < 1e-12);
         assert!(reference.dark.iter().all(|v| *v == 0.0));
 
-        let m = a.with_reference(&reference).unwrap();
+        let m = a.clone().with_reference(&reference).unwrap();
         assert!(m.bright_js.unwrap() > 0.0);
         assert!(m.dark_js.unwrap().is_nan(), "no dark blobs on either side");
         assert_eq!(m.columns("X", false).len(), 13);
@@ -382,8 +394,32 @@ mod tests {
             dark: vec![1.0],
             bright_images: 1,
             dark_images: 1,
+            settings: None,
         };
         assert!(m.with_reference(&wrong).is_err());
         assert!(Reference::from_measurements(&[]).is_err());
+
+        // a reference knows its settings and refuses mismatched measurements
+        let other = Params {
+            threshold: p.threshold * 2.0,
+            ..p.clone()
+        };
+        assert!(other != p);
+        let different =
+            Measurement::from_blobs(&[blob(5.0, 5.0, -0.1, 0)], 100, 100, &other).unwrap();
+        assert!(Reference::from_measurements(&[a.clone(), different]).is_err());
+        let same_params = Reference {
+            bright: vec![1.0; 12],
+            dark: vec![1.0; 12],
+            bright_images: 1,
+            dark_images: 1,
+            settings: Some(other),
+        };
+        assert!(a.clone().with_reference(&same_params).is_err());
+        let opposite = Reference {
+            settings: Some(p.clone()),
+            ..same_params
+        };
+        assert!(a.clone().with_reference(&opposite).is_ok());
     }
 }

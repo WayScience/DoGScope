@@ -10,16 +10,22 @@
 //! The detector omits sub-pixel refinement, orientation assignment and
 //! descriptors, and it keeps the sign of each extremum.
 //!
-//! Sign convention: DoG is `coarser - finer`, so a locally bright blob centre
-//! gives a *negative* response and a locally dark centre a *positive* one.
+//! Sign convention: DoG is `coarser - finer`, so a locally bright blob center
+//! gives a *negative* response and a locally dark center a *positive* one.
 
 use crate::error::{Error, Result};
 use crate::gaussian::gaussian_blur;
 use crate::params::Params;
-use crate::resample::{area_resample, normalize_percentile, pooled_size};
+use crate::resample::{area_resample, normalize_robust, pooled_size};
 
 /// Pixels excluded at every edge of each octave.
-const BORDER: usize = 5;
+///
+/// This is a small sampling margin, not the kernel support: the detections are
+/// summed into density and scale-spectrum features, not matched against each
+/// other, so a slightly truncated blur under the outermost pixels is
+/// acceptable. Keeping the margin small also keeps the sampled area from
+/// depending on the scale.
+const BORDER: usize = 2;
 
 /// One detected DoG extremum, in source-pixel units.
 #[derive(Debug, Clone, PartialEq)]
@@ -28,22 +34,23 @@ pub struct Blob {
     pub y_px: f64,
     /// Nominal Gaussian sigma of the detecting scale layer.
     pub sigma_px: f64,
-    /// DoG value at the extremum; negative for a bright centre.
+    /// DoG value at the extremum; negative for a bright center.
     pub response: f32,
     /// `octave * scales + layer - 1`.
     pub scale_bin: usize,
 }
 
 impl Blob {
-    /// `true` when the blob has a locally bright centre.
+    /// `true` when the blob has a locally bright center.
     pub fn is_bright(&self) -> bool {
         self.response < 0.0
     }
 }
 
-/// Smallest pooled dimension that supports `octaves` halvings.
+/// Smallest pooled dimension that supports the strict-extremum and edge tests
+/// with the sampling margin: `2 * BORDER` margins plus one sample.
 pub fn required_pooled_size(octaves: usize) -> usize {
-    11usize << (octaves - 1)
+    (2 * BORDER + 1) << (octaves - 1)
 }
 
 /// Pooled image size for a source size and parameters.
@@ -145,8 +152,9 @@ fn passes_edge_test(plane: &Plane, x: usize, y: usize, edge_limit: f32) -> bool 
 
 /// Detect signed DoG blobs in a row-major `width` x `height` image.
 ///
-/// Intensities are rescaled by the image's own 0.5th and 99.5th percentiles,
-/// so the result does not depend on the input's units, offset or gain.
+/// Intensities are clipped at the image's own 0.5th and 99.5th percentiles and
+/// then standardised with the median and standard deviation of the clipped
+/// values, so the result does not depend on the input's units, offset or gain.
 pub fn detect_blobs(
     pixels: &[f32],
     width: usize,
@@ -155,7 +163,7 @@ pub fn detect_blobs(
 ) -> Result<Vec<Blob>> {
     check_input(pixels, width, height, params)?;
 
-    let normalized = normalize_percentile(pixels);
+    let normalized = normalize_robust(pixels);
     let (pooled_width, pooled_height) = pooled_shape(width, height, params);
     let pooled = area_resample(&normalized, width, height, pooled_width, pooled_height);
 
@@ -193,7 +201,7 @@ pub fn detect_blobs(
             });
         }
 
-        // Coarser minus finer: negative = bright centre, positive = dark centre.
+        // Coarser minus finer: negative = bright center, positive = dark center.
         let dogs: Vec<Plane> = gaussians
             .windows(2)
             .map(|pair| Plane {
@@ -259,11 +267,11 @@ mod tests {
 
     /// A smooth Gaussian bump of the given sign on a flat background.
     fn bump_image(size: usize, sigma: f64, bright: bool) -> Vec<f32> {
-        let centre = size as f64 / 2.0;
+        let center = size as f64 / 2.0;
         let mut data = vec![0.0f32; size * size];
         for y in 0..size {
             for x in 0..size {
-                let r2 = (x as f64 - centre).powi(2) + (y as f64 - centre).powi(2);
+                let r2 = (x as f64 - center).powi(2) + (y as f64 - center).powi(2);
                 let bump = (-r2 / (2.0 * sigma * sigma)).exp() as f32;
                 data[y * size + x] = if bright { bump } else { 1.0 - bump };
             }
@@ -272,7 +280,7 @@ mod tests {
     }
 
     #[test]
-    fn bright_bump_is_a_negative_response_at_its_centre() {
+    fn bright_bump_is_a_negative_response_at_its_center() {
         let image = bump_image(256, 8.0, true);
         let blobs = detect_blobs(&image, 256, 256, &Params::default()).unwrap();
         assert!(!blobs.is_empty());
@@ -335,12 +343,12 @@ mod tests {
             detect_blobs(&image, 200, 200, &params),
             Err(Error::NonFinite)
         );
-        let small = vec![0.0f32; 80 * 80];
+        let small = vec![0.0f32; 30 * 30];
         assert!(matches!(
-            detect_blobs(&small, 80, 80, &params),
+            detect_blobs(&small, 30, 30, &params),
             Err(Error::ImageTooSmall {
-                pooled_min: 80,
-                required: 88
+                pooled_min: 30,
+                required: 40
             })
         ));
         // pooling shrinks the usable size further
@@ -348,19 +356,19 @@ mod tests {
             pool: 2.0,
             ..Params::default()
         };
-        let medium = vec![0.0f32; 100 * 100];
+        let medium = vec![0.0f32; 40 * 40];
         assert!(matches!(
-            detect_blobs(&medium, 100, 100, &pooled),
+            detect_blobs(&medium, 40, 40, &pooled),
             Err(Error::ImageTooSmall {
-                pooled_min: 50,
-                required: 88
+                pooled_min: 20,
+                required: 40
             })
         ));
     }
 
     #[test]
     fn required_size_matches_octaves() {
-        assert_eq!(required_pooled_size(1), 11);
-        assert_eq!(required_pooled_size(4), 88);
+        assert_eq!(required_pooled_size(1), 5);
+        assert_eq!(required_pooled_size(4), 40);
     }
 }

@@ -2,6 +2,7 @@
 
 use crate::error::{Error, Result};
 use crate::features::Measurement;
+use crate::params::Params;
 
 /// The typical blob scale distribution of a set of images, for one channel.
 ///
@@ -10,14 +11,18 @@ use crate::features::Measurement;
 /// sign do not contribute to that sign.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Reference {
-    /// Mean scale probabilities for bright-centre blobs (empty sum if no image had any).
+    /// Mean scale probabilities for bright-center blobs (empty sum if no image had any).
     pub bright: Vec<f64>,
-    /// Mean scale probabilities for dark-centre blobs.
+    /// Mean scale probabilities for dark-center blobs.
     pub dark: Vec<f64>,
     /// Number of images that contributed to `bright`.
     pub bright_images: usize,
     /// Number of images that contributed to `dark`.
     pub dark_images: usize,
+    /// Settings the source images were measured with, when known. A reference
+    /// built from raw counts carries none, and the compatibility check is
+    /// skipped for it.
+    pub settings: Option<Params>,
 }
 
 fn mean_spectrum(spectra: &[Vec<f64>], n_bins: usize) -> Vec<f64> {
@@ -49,11 +54,21 @@ fn normalised(counts: &[u32]) -> Option<Vec<f64>> {
 impl Reference {
     /// Build a reference from measurements taken with identical settings.
     pub fn from_measurements(measurements: &[Measurement]) -> Result<Reference> {
+        if let Some(first) = measurements.first() {
+            if measurements.iter().any(|m| m.params != first.params) {
+                return Err(Error::ReferenceMismatch(
+                    "reference images use different settings".into(),
+                ));
+            }
+        }
         let pairs: Vec<(&[u32], &[u32])> = measurements
             .iter()
             .map(|m| (m.bright_counts.as_slice(), m.dark_counts.as_slice()))
             .collect();
-        Reference::from_counts(&pairs)
+        Reference::from_counts(&pairs).map(|reference| Reference {
+            settings: measurements.first().map(|m| m.params.clone()),
+            ..reference
+        })
     }
 
     /// Build a reference from per-image `(bright, dark)` scale counts.
@@ -79,6 +94,7 @@ impl Reference {
             dark: mean_spectrum(&dark, n_bins),
             bright_images: bright.len(),
             dark_images: dark.len(),
+            settings: None,
         })
     }
 

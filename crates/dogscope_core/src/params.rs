@@ -17,7 +17,8 @@ pub struct Params {
     pub octaves: usize,
     /// Gaussian intervals per octave.
     pub scales: usize,
-    /// Minimum absolute DoG response after intensity normalisation.
+    /// Minimum absolute DoG response, in standard-deviation units of the
+    /// clipped image (see the normalisation in `resample`).
     pub threshold: f64,
     /// Largest allowed principal-curvature ratio (SIFT's edge test).
     pub edge_ratio: f64,
@@ -34,7 +35,7 @@ impl Default for Params {
             sigma: 1.6,
             octaves: 4,
             scales: 3,
-            threshold: 0.005,
+            threshold: 0.05,
             edge_ratio: 10.0,
             grid: 4,
             pseudocount: 0.5,

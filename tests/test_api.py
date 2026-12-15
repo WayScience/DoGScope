@@ -126,7 +126,7 @@ def test_batch_matches_serial_and_keeps_order() -> None:
 
 def test_settings_change_results(field: np.ndarray) -> None:
     default = d.measure_image(field)
-    stricter = d.measure_image(field, settings=d.Settings(threshold=0.05))
+    stricter = d.measure_image(field, settings=d.Settings(threshold=0.15))
     assert (
         stricter["DoG_BrightBlobCount_Image"] + stricter["DoG_DarkBlobCount_Image"]
         < default["DoG_BrightBlobCount_Image"] + default["DoG_DarkBlobCount_Image"]
@@ -150,7 +150,7 @@ def test_settings_change_results(field: np.ndarray) -> None:
         (d.Settings(edge_ratio=1.0), "edge_ratio"),
         (d.Settings(pseudocount=-1), "pseudocount"),
         (d.Settings(octaves=30), "at most 16"),
-        (d.Settings(pool=1, octaves=6), "too small"),
+        (d.Settings(pool=1, octaves=7), "too small"),
         (d.Settings(grid=1000), "grid"),
     ],
 )
@@ -173,7 +173,7 @@ def test_bad_images_raise_value_error(field: np.ndarray) -> None:
     with pytest.raises(ValueError, match="NaN"):
         d.measure_image(bad)
     with pytest.raises(ValueError, match="too small"):
-        d.measure_image(field[:60, :60])
+        d.measure_image(field[:30, :30])
     with pytest.raises(ValueError, match="at least one"):
         d.measure_image(np.empty((0, 5)))
 

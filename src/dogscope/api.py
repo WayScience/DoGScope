@@ -64,12 +64,12 @@ class Settings:
             Initial Gaussian blur in *pooled* pixels. Default 1.6.
         octaves (int | None):
             Number of scale doublings. The shortest pooled image side must be at
-            least ``11 * 2**(octaves - 1)``. Default 4.
+            least ``5 * 2**(octaves - 1)``. Default 4.
         scales (int | None):
             Gaussian intervals per octave. Default 3.
         threshold (float | None):
-            Minimum absolute DoG response after intensity normalization to the
-            0.5th-99.5th percentile range. Default 0.005.
+            Minimum absolute DoG response, in standard-deviation units of the
+            clipped image (see :func:`detect_blobs`). Default 0.05.
         edge_ratio (float | None):
             Largest allowed principal-curvature ratio. Default 10.
         grid (int | None):
@@ -134,12 +134,12 @@ class Blobs:
 
     Attributes:
         x_px, y_px:
-            Blob centres, in source pixels from the top-left corner.
+            Blob centers, in source pixels from the top-left corner.
         sigma_px:
             Nominal Gaussian sigma of the detecting layer, in source pixels.
         response:
             DoG value (coarser minus finer blur) at the extremum. Negative for
-            a locally bright centre, positive for a locally dark centre.
+            a locally bright center, positive for a locally dark center.
         scale_bin:
             ``octave * scales + layer - 1``.
     """
@@ -156,7 +156,7 @@ class Blobs:
 
     @property
     def bright(self) -> npt.NDArray[np.bool_]:
-        """Return ``True`` for blobs with a locally bright centre."""
+        """Return ``True`` for blobs with a locally bright center."""
         return self.response < 0
 
 
@@ -170,8 +170,8 @@ class Reference:
 
     Attributes:
         bright, dark:
-            Mean scale probabilities (one per scale bin) for bright-centre and
-            dark-centre blobs. All zeros when no reference image had that sign.
+            Mean scale probabilities (one per scale bin) for bright-center and
+            dark-center blobs. All zeros when no reference image had that sign.
         bright_images, dark_images:
             Number of images that contributed to each spectrum.
         settings:
@@ -277,8 +277,9 @@ def detect_blobs(image: npt.ArrayLike, settings: Settings | None = None) -> Blob
     """
     Detect signed difference-of-Gaussians blobs.
 
-    Intensities are rescaled by the image's own 0.5th and 99.5th percentiles, so
-    the result does not depend on the input's units, offset or gain.
+    Intensities are clipped at the image's own 0.5th and 99.5th percentiles and
+    then standardised with the median and standard deviation of the clipped
+    values, so the result does not depend on the input's units, offset or gain.
 
     Args:
         image (npt.ArrayLike):

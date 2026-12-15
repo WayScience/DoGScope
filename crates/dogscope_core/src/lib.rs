@@ -23,7 +23,7 @@ pub use features::{measure, Measurement, CATEGORY, DENSITY_AREA_PX};
 pub use gaussian::{gaussian_blur, reflect_index};
 pub use params::Params;
 pub use reference::{js_distance, Reference};
-pub use resample::{area_resample, normalize_percentile, percentile_in_place, pooled_size};
+pub use resample::{area_resample, normalize_robust, percentile_in_place, pooled_size};
 
 #[cfg(kani)]
 mod verification {

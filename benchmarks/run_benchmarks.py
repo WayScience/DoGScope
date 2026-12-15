@@ -118,7 +118,7 @@ def focus(settings: d.Settings | None = None) -> str:
     table = pd.DataFrame(rows)
     table["field"] = table["well"] + "_s" + table["site"].astype(str)
     RESULTS.mkdir(exist_ok=True)
-    table.to_csv(RESULTS / "bbbc006_focus_features.csv", index=False)
+    table.to_parquet(RESULTS / "bbbc006_focus_features.parquet", index=False)
 
     # JS columns: reference fitted on even-numbered fields near best focus,
     # scored on the odd-numbered fields, so the two sets never overlap.
@@ -146,7 +146,7 @@ def focus(settings: d.Settings | None = None) -> str:
             )
     js = pd.DataFrame(js_rows)
     js["in_focus"] = js["z"].isin(IN_FOCUS)
-    js.to_csv(RESULTS / "bbbc006_focus_js.csv", index=False)
+    js.to_parquet(RESULTS / "bbbc006_focus_js.parquet", index=False)
 
     names = [*FEATURES, *BASELINES]
     summary = []
@@ -194,8 +194,9 @@ def focus(settings: d.Settings | None = None) -> str:
             }
         )
     frame = pd.DataFrame(summary)
-    frame.to_csv(RESULTS / "bbbc006_focus_summary.csv", index=False)
-    table.groupby("z")[names].mean().to_csv(RESULTS / "bbbc006_by_plane.csv")
+    frame.to_parquet(RESULTS / "bbbc006_focus_summary.parquet", index=False)
+    per_plane = table.groupby("z")[names].mean().reset_index()
+    per_plane.to_parquet(RESULTS / "bbbc006_by_plane.parquet", index=False)
 
     at_best = table[table.z == OPTIMAL]
     count_rho = stats.spearmanr(
@@ -216,6 +217,18 @@ def focus(settings: d.Settings | None = None) -> str:
 
 # ------------------------------------------------------------------ degrade
 def degradations(rng: np.random.Generator) -> dict:
+    """Synthetic degradations applied to the clean benchmark images.
+
+    ``half_field_blur_s4`` blurs the left half of the field with a fixed sigma
+    of 4, the strongest blur level, so that every dataset gets the same
+    partial-focus case. It mimics a field that is out of focus on one side, as
+    happens near the edges of a well, and tests whether a whole-image feature
+    notices defocus that a global sharpness number can average away. The sigma
+    is hard-coded to keep the degradation comparable across datasets.
+    ``clipped_p99`` flattens every pixel above the image's own 99th percentile,
+    a mild saturation model.
+    """
+
     def blur(sigma: float):  # noqa: ANN202
         return lambda im: ndimage.gaussian_filter(im.astype(np.float32), sigma)
 
@@ -232,7 +245,7 @@ def degradations(rng: np.random.Generator) -> dict:
         return out
 
     def clip(im: np.ndarray) -> np.ndarray:
-        return np.minimum(im, np.percentile(im, 90)).astype(np.float32)
+        return np.minimum(im, np.percentile(im, 99)).astype(np.float32)
 
     return {
         "blur_s1": blur(1.0),
@@ -241,7 +254,7 @@ def degradations(rng: np.random.Generator) -> dict:
         "noise_x0.5": noise(0.5),
         "noise_x1": noise(1.0),
         "half_field_blur_s4": half_blur,
-        "clipped_p90": clip,
+        "clipped_p99": clip,
     }
 
 
@@ -300,7 +313,7 @@ def degrade(settings: d.Settings | None = None) -> str:
                         }
                     )
     table = pd.DataFrame(records)
-    table.to_csv(RESULTS / "degradation_summary.csv", index=False)
+    table.to_parquet(RESULTS / "degradation_summary.parquet", index=False)
 
     lines = ["## Degradation of in-focus images (BBBC018, RODARE 3001)\n"]
     lines.append(
@@ -360,7 +373,7 @@ def timing(settings: d.Settings | None = None) -> str:
     d.measure_batch(batch)
     many = time.perf_counter() - start
     table = pd.DataFrame(rows)
-    table.to_csv(RESULTS / "timing.csv", index=False)
+    table.to_parquet(RESULTS / "timing.parquet", index=False)
     return (
         "## Timing (single image, default settings)\n\n"
         + table.round(2).to_markdown(index=False)

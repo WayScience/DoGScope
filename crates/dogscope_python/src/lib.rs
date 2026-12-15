@@ -160,6 +160,7 @@ fn measure<'py>(
         dark,
         bright_images: 0,
         dark_images: 0,
+        settings: None,
     });
     let (slice, width, height) = pixels(&image)?;
     let measurement = py

@@ -2,11 +2,11 @@
 In-process tests for the cli module, so coverage sees the code that runs.
 """
 
-import csv
 import json
 from pathlib import Path
 
 import numpy as np
+import pandas as pd
 import pytest
 
 from dogscope import cli
@@ -39,26 +39,50 @@ def test_measure_with_reference(
 def test_table_with_comma_list(
     folder: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    out = folder / "t.csv"
+    out = folder / "t.parquet"
     images = f"{folder / 'f0.npy'},{folder / 'f1.npy'}"
     cli.DoGScopeCLI().table(images, str(out), name="Actin", grid=2)
     assert "2 rows" in capsys.readouterr().out
-    rows = list(csv.DictReader(out.open()))
-    assert [r["FileName_Actin"] for r in rows] == ["f0.npy", "f1.npy"]
+    rows = pd.read_parquet(out)
+    assert list(rows["FileName_Actin"]) == ["f0.npy", "f1.npy"]
+    assert list(rows.ImageNumber) == [1, 2]
+
+
+def test_table_writes_csv_when_asked(
+    folder: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    out = folder / "t.csv"
+    cli.DoGScopeCLI().table(
+        f"{folder / 'f0.npy'},{folder / 'f1.npy'}",
+        str(out),
+        name="Actin",
+        grid=2,
+        output_format="csv",
+    )
+    assert "2 rows" in capsys.readouterr().out
+    rows = pd.read_csv(out)
+    assert list(rows["FileName_Actin"]) == ["f0.npy", "f1.npy"]
+
+
+def test_table_rejects_an_unknown_format(folder: Path) -> None:
+    with pytest.raises(SystemExit, match="output_format"):
+        cli.DoGScopeCLI().table(
+            str(folder / "f0.npy"), str(folder / "t.tsv"), output_format="tsv"
+        )
 
 
 def test_table_names_the_failing_file(folder: Path) -> None:
     np.save(folder / "tiny.npy", np.zeros((20, 20), dtype=np.float32))
     with pytest.raises(SystemExit, match=r"tiny\.npy: image too small"):
-        cli.DoGScopeCLI().table(str(folder / "tiny.npy"), str(folder / "t.csv"))
+        cli.DoGScopeCLI().table(str(folder / "tiny.npy"), str(folder / "t.parquet"))
 
 
-def test_table_writes_empty_cells_for_missing_values(folder: Path) -> None:
+def test_table_writes_nan_for_missing_values(folder: Path) -> None:
     np.save(folder / "flat.npy", np.full((200, 200), 1.0, dtype=np.float32))
-    out = folder / "t.csv"
+    out = folder / "t.parquet"
     cli.DoGScopeCLI().table(str(folder / "flat.npy"), str(out))
-    row = next(csv.DictReader(out.open()))
-    assert row["DoG_DarkBrightRatio_Image"] == ""
+    row = pd.read_parquet(out).iloc[0]
+    assert pd.isna(row["DoG_DarkBrightRatio_Image"])
 
 
 @pytest.mark.parametrize("empty", [[], "", " , "])

@@ -24,6 +24,8 @@ dynamic = [ "version" ]
 dependencies = [
   "fire>=0.7",
   "numpy>=1.26",
+  "pandas>=2.2",
+  "pyarrow>=18",
 ]
 optional-dependencies.io = [ "tifffile>=2024.1.30" ]
 scripts.dogscope = "dogscope.cli:trigger"
@@ -50,6 +52,7 @@ parity = [
 ]
 benchmark = [
   "imagecodecs>=2026.3.6",
+  "matplotlib>=3.9",
   "pandas>=3.1.2",
   "pyarrow>=26.0.1",
   "tabulate>=0.10",
@@ -145,9 +148,11 @@ cargo build --release --target wasm32-unknown-unknown -p dogscope_wasm &&
 wasm-bindgen --target nodejs --out-dir target/wasm-node --out-name dogscope target/wasm32-unknown-unknown/release/dogscope_wasm.wasm &&
 node --test tests/wasm/wasm_parity.test.mjs
 """
-# run every benchmark on the public datasets (downloads data, takes minutes)
+# run every benchmark, then render the figures and the benchmarks docs page
 benchmark.shell = """
-uv run --group benchmark python benchmarks/run_benchmarks.py all
+uv run --group benchmark python benchmarks/run_benchmarks.py all &&
+uv run --group benchmark python tools/make_figures.py &&
+uv run --group benchmark python tools/build_benchmark_docs.py
 """
 # rebuild the extension, then run the Python tests
 test.shell = """

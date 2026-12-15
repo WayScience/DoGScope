@@ -57,7 +57,7 @@ fn pairwise_sum(values: &[f64]) -> f64 {
 
 /// Normalised Gaussian weights for offsets `-radius..=radius`, where
 /// `radius = int(4 * sigma + 0.5)`. Returns the half kernel `w[0..=radius]`
-/// with `w[0]` the centre weight (the kernel is symmetric).
+/// with `w[0]` the center weight (the kernel is symmetric).
 pub fn half_kernel(sigma: f64) -> Vec<f64> {
     let radius = (4.0 * sigma + 0.5) as usize;
     let scale = -0.5 / (sigma * sigma);
@@ -78,8 +78,8 @@ fn blur_vertical(src: &[f32], width: usize, height: usize, kernel: &[f64]) -> Ve
     let mut out = vec![0.0f32; src.len()];
     let mut acc = vec![0.0f64; width];
     for y in 0..height {
-        let centre = &src[y * width..(y + 1) * width];
-        for (slot, value) in acc.iter_mut().zip(centre) {
+        let center = &src[y * width..(y + 1) * width];
+        for (slot, value) in acc.iter_mut().zip(center) {
             *slot = f64::from(*value) * kernel[0];
         }
         for (offset, weight) in kernel.iter().enumerate().skip(1) {
@@ -110,10 +110,10 @@ fn blur_horizontal(src: &[f32], width: usize, height: usize, kernel: &[f64]) -> 
             *slot = f64::from(row[reflect_index(position, width)]);
         }
         for x in 0..width {
-            let centre = x + radius;
-            let mut total = line[centre] * kernel[0];
+            let center = x + radius;
+            let mut total = line[center] * kernel[0];
             for (offset, weight) in kernel.iter().enumerate().skip(1) {
-                total += (line[centre - offset] + line[centre + offset]) * weight;
+                total += (line[center - offset] + line[center + offset]) * weight;
             }
             out[y * width + x] = total as f32;
         }

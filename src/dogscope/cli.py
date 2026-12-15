@@ -7,7 +7,6 @@ optional ``tifffile`` package is installed (``pip install dogscope[io]``).
 
 from __future__ import annotations
 
-import csv
 import glob
 import json
 import math
@@ -161,6 +160,7 @@ class DoGScopeCLI:
         name: str = "Image",
         reference: str | None = None,
         scale_columns: bool = False,
+        output_format: str = "parquet",
         pool: float | None = None,
         sigma: float | None = None,
         octaves: int | None = None,
@@ -171,26 +171,31 @@ class DoGScopeCLI:
         pseudocount: float | None = None,
     ) -> None:
         """
-        Write a table (CSV) with one row per image.
+        Write a table with one row per image.
 
         Args:
             images (str | Sequence[str]):
                 A glob, or comma-separated image paths.
             output (str):
-                Destination CSV. Columns: ImageNumber, FileName_<name>, then DoG_*.
-                Missing values are written as empty cells.
+                Destination file. Columns: ImageNumber, FileName_<name>, then
+                DoG_*. Missing values are written as NaN.
             name (str):
                 Image name. Defaults to Image.
             reference (str | None):
                 Reference JSON from fit_reference.
             scale_columns (bool):
                 Also write per-scale counts.
+            output_format (str):
+                ``parquet`` (default, needs the ``pyarrow`` package) or ``csv``.
             pool, sigma, octaves, scales, threshold, edge_ratio, grid, pseudocount:
                 Measurement settings; see dogscope.Settings.
         """
         settings = Settings(
             pool, sigma, octaves, scales, threshold, edge_ratio, grid, pseudocount
         )
+        if output_format not in {"parquet", "csv"}:
+            message = f"output_format must be parquet or csv, got {output_format!r}"
+            raise SystemExit(message)
         loaded = Reference.load(reference) if reference else None
         paths = _expand(images)
         rows = []
@@ -210,13 +215,16 @@ class DoGScopeCLI:
                 {
                     "ImageNumber": number,
                     f"FileName_{name}": Path(path).name,
-                    **{k: "" if _finite(v) is None else v for k, v in columns.items()},
+                    **columns,
                 }
             )
-        with Path(output).open("w", newline="") as handle:
-            writer = csv.DictWriter(handle, fieldnames=list(rows[0]))
-            writer.writeheader()
-            writer.writerows(rows)
+        import pandas as pd
+
+        frame = pd.DataFrame(rows)
+        if output_format == "parquet":
+            frame.to_parquet(output, index=False)
+        else:
+            frame.to_csv(output, index=False)
         sys.stdout.write(f"wrote {len(rows)} rows to {output}\n")
 
 
