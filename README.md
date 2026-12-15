@@ -46,7 +46,7 @@ All columns are `DoG_<Measure>_<ImageName>`. Missing values (for example a ratio
 | `DoG_BrightBlobJS_<name>`, `DoG_DarkBlobJS_<name>`                         | Only with a reference: Jensen-Shannon distance (0 to 1) between this image's blob-scale histogram and a reference |
 | `DoG_BrightBlobScaleCount_<name>_<n>`, `DoG_DarkBlobScaleCount_<name>_<n>` | Only with `scale_columns=True`: counts per scale bin, `n` from 1                                                  |
 
-![DoG detections on a BBBC006 field out of focus and in focus, and on a BBBC018 image before and after half-field blur](docs/src/_static/figures/dogscope_montage.png)
+![DoG detections on a BBBC006 field out of focus and in focus, and on a BBBC018 image before and after half-field blur](https://wayscience.github.io/DoGScope/_static/figures/dogscope_montage.png)
 
 Intensities are clipped at each image's own 0.5th and 99.5th percentiles, then standardized by subtracting the median and dividing by the root-mean-square deviation of the clipped values, so the results do not depend on the camera's units, offset or gain. Very sparse images are a limit of this bounding: when bright objects cover under about 0.5% of pixels the clip can flatten the image to zeros, and just above that boundary values grow very large. A power-of-two gain changes nothing at all.
 
