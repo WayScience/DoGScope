@@ -104,6 +104,61 @@ jobs:
       # this checks WebAssembly == Python to 1e-9, not byte equality
       - name: Replay fixtures through WebAssembly
         run: node --test tests/wasm/wasm_parity.test.mjs
+  # Build the same wheel targets as publish-pypi.yml and smoke-test the built
+  # wheel on every platform, so a release-time build failure is caught on the
+  # PR that caused it. Keep the matrix identical to publish-pypi.yml.
+  wheel_smoke:
+    needs: pre_commit_checks
+    name: wheel (${{ matrix.target }} on ${{ matrix.runner }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-26.04
+            target: x86_64
+          - runner: ubuntu-24.04-arm
+            target: aarch64
+          - runner: macos-26
+            target: aarch64
+          # macos-13 (the last Intel runner) is retired, so build the Intel
+          # wheel by cross-compiling from the arm64 runner.
+          - runner: macos-26
+            target: x86_64
+          - runner: windows-2022
+            target: x64
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Python setup
+        uses: actions/setup-python@v7.1.0
+        with:
+          python-version: "3.11"
+      - name: Install the latest version of uv
+        uses: astral-sh/setup-uv@v10.4.2
+      - name: Rust setup
+        uses: dtolnay/rust-toolchain@stable
+      - name: Build wheel
+        uses: PyO3/maturin-action@v1.51.0
+        with:
+          target: ${{ matrix.target }}
+          args: --release --locked --out dist
+          manylinux: auto
+      - name: Smoke test the built wheel
+        shell: bash
+        run: |
+          uv venv --python 3.11 .venv-wheel
+          uv pip install --python .venv-wheel "dist/dogscope-*.whl" \
+            pytest hypothesis scipy scikit-image pandas pyarrow fire tifffile
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            PY=".venv-wheel/Scripts/python"
+          else
+            PY=".venv-wheel/bin/python"
+          fi
+          "$PY" -c "import dogscope; print(dogscope.__version__)"
+          "$PY" -m pytest -q -p no:cacheprovider --no-cov tests
   # Build the docs with warnings as errors on every PR, because the deploy
   # workflow only runs after a merge to main.
   docs_build:
