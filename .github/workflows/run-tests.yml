@@ -158,7 +158,8 @@ jobs:
             PY=".venv-wheel/bin/python"
           fi
           "$PY" -c "import dogscope; print(dogscope.__version__)"
-          "$PY" -m pytest -q -p no:cacheprovider --no-cov tests
+          # clear the repository's coverage addopts, which need pytest-cov
+          "$PY" -m pytest -q -p no:cacheprovider -o addopts="" --no-header tests
   # Build the docs with warnings as errors on every PR, because the deploy
   # workflow only runs after a merge to main.
   docs_build:
