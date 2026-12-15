@@ -16,6 +16,7 @@ from typing import TYPE_CHECKING, Any
 
 import fire
 import numpy as np
+import pandas as pd
 
 from dogscope.api import Reference, Settings, fit_reference, measure_image
 
@@ -41,7 +42,8 @@ def read_image(path: str | Path) -> npt.NDArray[Any]:
     if path.suffix == ".npy":
         return np.load(path)
     try:
-        import tifffile
+        # the io extra is optional; keep this import lazy by design
+        import tifffile  # noqa: PLC0415
     except ImportError as error:
         message = (
             f"reading {path.suffix or 'this'} images needs tifffile: "
@@ -79,7 +81,7 @@ def _finite(value: float) -> float | None:
 class DoGScopeCLI:
     """DoG blob quality features as per-image table columns."""
 
-    def measure(  # noqa: PLR0913
+    def measure(  # noqa: PLR0913, PLR0917
         self,
         image: str,
         name: str = "Image",
@@ -122,7 +124,7 @@ class DoGScopeCLI:
         json.dump({k: _finite(v) for k, v in columns.items()}, sys.stdout, indent=2)
         sys.stdout.write("\n")
 
-    def fit_reference(  # noqa: PLR0913
+    def fit_reference(  # noqa: PLR0913, PLR0917  # fire cli methods take many args
         self,
         images: str | Sequence[str],
         output: str,
@@ -153,7 +155,7 @@ class DoGScopeCLI:
             f"({fitted.bright_images} bright, {fitted.dark_images} dark)\n"
         )
 
-    def table(  # noqa: PLR0913
+    def table(  # noqa: PLR0913, PLR0917  # fire cli methods take many args
         self,
         images: str | Sequence[str],
         output: str,
@@ -218,8 +220,6 @@ class DoGScopeCLI:
                     **columns,
                 }
             )
-        import pandas as pd
-
         frame = pd.DataFrame(rows)
         if output_format == "parquet":
             frame.to_parquet(output, index=False)

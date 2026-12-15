@@ -19,6 +19,8 @@ classifiers = [
   "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: 3.15",
 ]
 dynamic = [ "version" ]
 dependencies = [
@@ -46,10 +48,6 @@ docs = [
   "pydata-sphinx-theme>=0.16.1",
   "sphinx>=8.2.3",
 ]
-parity = [
-  "scikit-image>=0.26",
-  "scipy>=1.17.1",
-]
 benchmark = [
   "imagecodecs>=2026.3.6",
   "matplotlib>=3.9",
@@ -57,6 +55,10 @@ benchmark = [
   "pyarrow>=26.0.1",
   "tabulate>=0.10",
   "tifffile>=2026.3.3",
+]
+parity = [
+  "scikit-image>=0.26",
+  "scipy>=1.17.1",
 ]
 
 [tool.maturin]
@@ -109,63 +111,60 @@ lint.per-file-ignores."src/dogscope/api.py" = [ "PLC0415" ]
 # implementation is deliberately one long, literal function.
 lint.per-file-ignores."tests/**" = [ "PLR2004" ]
 lint.per-file-ignores."tests/reference_impl.py" = [ "C901", "PLR0913", "PLR0915", "RUF007" ]
-
 # The docs builder embeds long Markdown table rows.
 lint.per-file-ignores."tools/build_benchmark_docs.py" = [ "E501" ]
 
-[tool.pytest.ini_options]
-pythonpath = [ "." ]
-addopts = [
+[tool.vulture]
+paths = [ "src/dogscope", "tests" ]
+min_confidence = 90
+
+[tool.pytest]
+ini_options.pythonpath = [ "." ]
+ini_options.addopts = [
   "--cov=dogscope",
   "--cov-report=term-missing",
   "--cov-report=xml",
 ]
 
-[tool.coverage.run]
-branch = true
-source = [ "src/dogscope" ]
+[tool.coverage]
+run.source = [ "src/dogscope" ]
+run.branch = true
+report.skip_covered = true
+report.show_missing = true
 
-[tool.coverage.report]
-show_missing = true
-skip_covered = true
-
-[tool.poe.tasks]
-verify-rust.shell = """
+[tool.poe]
+tasks.verify-rust.shell = """
 cargo kani -p dogscope_core
 """
 # tasks for development environments
 # build the native extension into the active environment
-develop.shell = """
+tasks.develop.shell = """
 maturin develop --uv
 """
 # run the Rust unit tests
-rust-test.shell = """
+tasks.rust-test.shell = """
 cargo test
 """
 # build the WebAssembly module for Node and replay the Python fixtures through it
-wasm-test.shell = """
+tasks.wasm-test.shell = """
 cargo build --release --target wasm32-unknown-unknown -p dogscope_wasm &&
 wasm-bindgen --target nodejs --out-dir target/wasm-node --out-name dogscope target/wasm32-unknown-unknown/release/dogscope_wasm.wasm &&
 node --test tests/wasm/wasm_parity.test.mjs
 """
 # run every benchmark, then render the figures and the benchmarks docs page
-benchmark.shell = """
+tasks.benchmark.shell = """
 uv run --group benchmark python benchmarks/run_benchmarks.py all &&
 uv run --group benchmark python tools/make_figures.py &&
 uv run --group benchmark python tools/build_benchmark_docs.py
 """
 # rebuild the extension, then run the Python tests
-test.shell = """
+tasks.test.shell = """
 maturin develop --uv && pytest
 """
-lint.shell = """
+tasks.lint.shell = """
 pre-commit run --all-files
 """
 # full local pipeline: Rust tests, native build, linting, Python tests
-pipeline.shell = """
+tasks.pipeline.shell = """
 cargo test && maturin develop --uv && pre-commit run --all-files && pytest
 """
-
-[tool.vulture]
-min_confidence = 90
-paths = [ "src/dogscope", "tests" ]

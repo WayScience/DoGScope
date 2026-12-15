@@ -233,8 +233,8 @@ def degradations(rng: np.random.Generator) -> dict:
         return lambda im: ndimage.gaussian_filter(im.astype(np.float32), sigma)
 
     def noise(factor: float):  # noqa: ANN202
-        return lambda im: im + rng.normal(0, factor * im.std(), im.shape).astype(
-            np.float32
+        return lambda im: (
+            im + rng.normal(0, factor * im.std(), im.shape).astype(np.float32)
         )
 
     def half_blur(im: np.ndarray) -> np.ndarray:
