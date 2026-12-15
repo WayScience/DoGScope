@@ -1,0 +1,1711 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="./" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Benchmarks &#8212; dogscope  documentation</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="_static/styles/theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+<link href="_static/styles/pydata-sphinx-theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="_static/custom.css?v=71b8c848" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
+<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
+
+    <script src="_static/documentation_options.js?v=5929fcd5"></script>
+    <script src="_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'benchmarks';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="canonical" href="https://wayscience.github.io/DoGScope/benchmarks.html" />
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="prev" title="Python API" href="python-api.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+  
+    
+    <script src="_static/searchtools.js"></script>
+    <script src="_static/language_data.js"></script>
+    <script src="searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class=" navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="index.html">
+  
+  
+  
+  
+  
+  
+    <p class="title logo__title">dogscope</p>
+  
+</a></div>
+    
+  </div>
+  
+  <div class=" navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="python-api.html">
+    Python API
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="#">
+    Benchmarks
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/WayScience/DoGScope" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="python-api.html">
+    Python API
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="#">
+    Benchmarks
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/WayScience/DoGScope" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item pst-sidebar-collapse"><button id="pst-collapse-sidebar-button" aria-expanded="true" aria-controls="pst-primary-sidebar">
+  <svg class="pst-icon" role="img" aria-hidden="true" focusable="false" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+    <path fill="currentColor" d="M3 15.5C2.36232 15.5 1.74874 15.2564 1.28478 14.8189C0.820828 14.3815 0.541576 13.7832 0.504167 13.1467L0.5 13L0.5 3C0.499965 2.36232 0.743605 1.74874 1.18107 1.28478C1.61854 0.820828 2.21676 0.541576 2.85333 0.504167L3 0.5L13 0.5C13.6377 0.499965 14.2513 0.743605 14.7152 1.18107C15.1792 1.61854 15.4584 2.21676 15.4958 2.85333L15.5 3L15.5 13C15.5 13.6377 15.2564 14.2513 14.8189 14.7152C14.3815 15.1792 13.7832 15.4584 13.1467 15.4958L13 15.5L3 15.5ZM3 13.8333L10.5 13.8333L10.5 2.16667L3 2.16667C2.79589 2.16669 2.59889 2.24163 2.44636 2.37726C2.29383 2.5129 2.19638 2.69979 2.1725 2.9025L2.16667 3L2.16667 13C2.16669 13.2041 2.24163 13.4011 2.37726 13.5536C2.5129 13.7062 2.69979 13.8036 2.9025 13.8275L3 13.8333ZM6.65583 10.325L6.5775 10.2558L4.91083 8.58917C4.76735 8.44567 4.68116 8.25476 4.66843 8.05223C4.65569 7.84971 4.71729 7.6495 4.84167 7.48917L4.91083 7.41083L6.5775 5.74417C6.72747 5.59471 6.9287 5.50794 7.14032 5.50148C7.35194 5.49502 7.55809 5.56935 7.7169 5.70937C7.8757 5.8494 7.97525 6.04463 7.99533 6.25539C8.01541 6.46616 7.95451 6.67667 7.825 6.84417L7.75583 6.9225L6.67917 8L7.75583 9.0775C7.89931 9.22099 7.98551 9.41191 7.99824 9.61443C8.01097 9.81695 7.94938 10.0172 7.825 10.1775L7.75583 10.2558C7.61234 10.3993 7.42142 10.4855 7.2189 10.4982C7.01638 10.511 6.81617 10.4494 6.65583 10.325Z"/>
+  </svg>
+  <span class="pst-collapse-sidebar-label">Collapse Sidebar</span>
+  <span class="pst-expand-sidebar-label">Expand Sidebar</span>
+</button></div>
+        <div class="sidebar-primary-item">
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="Section Navigation">
+  <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
+  <div class="bd-toc-item navbar-nav"></div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-home"></i>
+      </a>
+    </li>
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Benchmarks</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="benchmarks">
+<h1>Benchmarks<a class="headerlink" href="#benchmarks" title="Link to this heading">#</a></h1>
+<p>This page reports everything we have measured so far, including where DoG
+features do worse than a simple baseline. The tables are generated from the
+parquet files in <a class="reference external" href="https://github.com/WayScience/DoGScope/tree/main/benchmarks/results"><code class="docutils literal notranslate"><span class="pre">benchmarks/results/</span></code></a> by
+<code class="docutils literal notranslate"><span class="pre">tools/build_benchmark_docs.py</span></code>, and every number quoted in the text below is
+read from those files. No private data is used.</p>
+<section id="short-version">
+<h2>Short version<a class="headerlink" href="#short-version" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p><strong>Real defocus (BBBC006).</strong> The blob size feature <code class="docutils literal notranslate"><span class="pre">BrightBlobMeanSigma</span></code>
+separated in-focus from out-of-focus planes better than the Laplacian
+variance baseline when fields are pooled (AUC 0.94 against
+0.86) and about as well within a field. The JS distance needs a
+reference fitted on other fields, so it is scored on 16
+fields. On those same fields <code class="docutils literal notranslate"><span class="pre">BrightBlobJS</span></code> is no better than Laplacian
+variance when fields are pooled (0.87 against
+0.90) and about equal within a
+field (0.97 against
+0.96).</p></li>
+<li><p><strong>Synthetic degradation (BBBC018, RODARE 3001).</strong> Laplacian variance is the
+stronger single detector of mild blur, noise and clipping. DoG features
+catch strong blur and are competitive on half-field blur. See the
+head-to-head table below.</p></li>
+<li><p><strong>Blob counts mostly measure cell density.</strong> <code class="docutils literal notranslate"><span class="pre">BrightBlobCount</span></code> correlates
+with the dataset’s own nucleus counts (Spearman 0.88).
+Do not read a low count as a focus problem without checking density.</p></li>
+<li><p><strong>Dark-blob features are unreliable on this evidence.</strong> <code class="docutils literal notranslate"><span class="pre">DarkBlobJS</span></code> has a
+pooled AUC of 0.85 on the held-out fields, below
+the Laplacian baseline (0.90), and
+its worst field scores 0.12 (below 0.5 means
+it moved the wrong way in that field). Its ranking also changes between
+<code class="docutils literal notranslate"><span class="pre">pool=1</span></code> and <code class="docutils literal notranslate"><span class="pre">pool=2</span></code>.</p></li>
+<li><p><strong>DoG is meant to add to existing measures, not replace them.</strong> Nothing here
+shows it beats Laplacian variance overall, and the settings were chosen
+after looking at these same data, so expect results on new data to be
+somewhat worse.</p></li>
+</ul>
+</section>
+<section id="figures">
+<h2>Figures<a class="headerlink" href="#figures" title="Link to this heading">#</a></h2>
+<p>The montage shows the detector’s behavior on four cases: one BBBC006 field far
+out of focus (z = 0) and in focus (z = 17), and one BBBC018 image before and
+after half-field blur. DoG detections of the default settings are drawn on top
+(blue = bright center, red = dark center):</p>
+<a class="reference internal image-reference" href="_images/dogscope_montage.png"><img alt="Four microscopy panels with detected DoG blobs marked: a BBBC006 field far out of focus, the same field in focus, a BBBC018 image, and the same BBBC018 image with its left half blurred" src="_images/dogscope_montage.png" style="width: 96%;" />
+</a>
+<p>The focus signal across the z-stack (mean over the 32 fields; the shaded band
+is the in-focus range):</p>
+<a class="reference internal image-reference" href="_images/focus_curve.png"><img alt="Line chart of two focus features across the 34 focal planes of BBBC006, peaking inside the shaded in-focus band" src="_images/focus_curve.png" style="width: 96%;" />
+</a>
+<p>Head-to-head separation AUC on the synthetic degradations:</p>
+<a class="reference internal image-reference" href="_images/degradation_bars.png"><img alt="Bar chart comparing Laplacian variance against the best DoG feature on each synthetic degradation" src="_images/degradation_bars.png" style="width: 96%;" />
+</a>
+<p>These figures are rendered by <code class="docutils literal notranslate"><span class="pre">tools/make_figures.py</span></code> from the same parquet
+results and the cached public images. Regenerate them with
+<code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">run</span> <span class="pre">--group</span> <span class="pre">benchmark</span> <span class="pre">python</span> <span class="pre">tools/make_figures.py</span></code>.</p>
+</section>
+<section id="what-was-run">
+<h2>What was run<a class="headerlink" href="#what-was-run" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Dataset</p></th>
+<th class="head"><p>Used for</p></th>
+<th class="head"><p>Terms</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference external" href="https://bbbc.broadinstitute.org/BBBC006">BBBC006</a></p></td>
+<td><p>Real defocus: U2OS z-stacks, 16-bit, 696 x 520, planes 11-23 labelled in focus by an expert</p></td>
+<td><p>Copyright waived</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference external" href="https://bbbc.broadinstitute.org/BBBC018">BBBC018</a></p></td>
+<td><p>Clean HT29 fields (DNA, actin, pH3), 512 x 512, for controlled degradation</p></td>
+<td><p>CC BY-NC-SA 3.0</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference external" href="https://rodare.hzdr.de/record/3001">RODARE 3001</a></p></td>
+<td><p>Clean HeLa fields (nuclei, cytoplasm), 520 x 696, test split, for controlled degradation</p></td>
+<td><p>CC-BY-4.0</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Images are downloaded on demand and cached locally. They are never
+redistributed with this package.</p>
+<ul class="simple">
+<li><p><strong>Focus test.</strong> 32 BBBC006 fields (every 24th of 768) at all 34 z planes,
+1,088 images. Planes 11 to 23 are the in-focus class, the other 21 planes are
+out of focus. <em>Pooled</em> AUC mixes all fields, so differences in cell density
+and staining count against a feature. <em>Within-field</em> AUC compares planes of
+the same field, which is the fair test of a focus signal; the table gives the
+mean and the worst of the 32 fields.</p></li>
+<li><p><strong>Degradation test.</strong> Every second image of each channel, so
+28 images per BBBC018 channel and 80 per RODARE channel
+(the first 320 RODARE test images, nuclei and cytoplasm). Each image is
+compared with degraded copies of itself, and the AUC is <em>unpaired</em>: clean
+images against degraded images, as a screen would see them. Degradations:
+Gaussian blur with sigma 1, 2 and 4 pixels; Gaussian noise with standard
+deviation 0.5 or 1.0 times the image’s own; blur of sigma 4 on the left half
+of the field only (the strongest blur level, fixed so that every dataset gets
+the same partial-focus case); clipping every pixel above the 99th percentile.</p></li>
+<li><p><strong>AUC.</strong> 0.5 means a feature does not separate the two groups and 1.0 means
+it separates them perfectly. The degradation tables use a <em>direction-free</em>
+AUC (the larger of AUC and 1 minus AUC), because the tables compare many
+features. That makes chance level greater than 0.5: about
+0.56 for 28 against 28 images and
+0.54 for 80 against 80. <strong>Treat BBBC018
+values below about 0.65 as indistinguishable from chance.</strong> The focus table
+states the direction separately.</p></li>
+<li><p><strong>Baselines.</strong> The variance of the Laplacian and the intensity variance,
+both divided by the squared mean so they do not depend on brightness.</p></li>
+<li><p><strong>JS features.</strong> These use a reference fitted on different images from the
+ones scored, so the two sets never overlap. For BBBC006 the reference is
+fitted on planes 14 to 18 (the middle of the in-focus range, so it uses the
+focus labels) of every other field, and the JS rows are scored on the other
+16 fields only. For BBBC018 and RODARE the reference is fitted on
+every other clean image of the channel and scored on the rest.</p></li>
+<li><p><strong>Random numbers.</strong> The noise uses a fixed seed (7). There is a single run, so
+there are no confidence intervals.</p></li>
+</ul>
+</section>
+<section id="head-to-head-on-synthetic-degradation">
+<h2>Head-to-head on synthetic degradation<a class="headerlink" href="#head-to-head-on-synthetic-degradation" title="Link to this heading">#</a></h2>
+<p>Mean over channels of the direction-free AUC, default settings (<code class="docutils literal notranslate"><span class="pre">pool=1</span></code>). The
+DoG column shows the highest of the 13 DoG features in each row, picked
+<em>after</em> seeing the results. It is the best case for DoG, and a user could not
+have known in advance which feature to use. The result column calls it a tie
+when the two are within 0.03 AUC.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Dataset</p></th>
+<th class="head"><p>Degradation</p></th>
+<th class="head text-right"><p>Laplacian variance</p></th>
+<th class="head"><p>Best of the 13 DoG features</p></th>
+<th class="head"><p>Result</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>BBBC018</p></td>
+<td><p>blur_s1</p></td>
+<td class="text-right"><p>1.00</p></td>
+<td><p>DarkBrightRatio 0.69</p></td>
+<td><p>Laplacian variance</p></td>
+</tr>
+<tr class="row-odd"><td><p>BBBC018</p></td>
+<td><p>blur_s2</p></td>
+<td class="text-right"><p>1.00</p></td>
+<td><p>DarkBlobJS 0.81</p></td>
+<td><p>Laplacian variance</p></td>
+</tr>
+<tr class="row-even"><td><p>BBBC018</p></td>
+<td><p>blur_s4</p></td>
+<td class="text-right"><p>1.00</p></td>
+<td><p>DarkBlobJS 1.00</p></td>
+<td><p>tie</p></td>
+</tr>
+<tr class="row-odd"><td><p>BBBC018</p></td>
+<td><p>clipped_p99</p></td>
+<td class="text-right"><p>0.72</p></td>
+<td><p>BrightBlobMeanSigma 0.56</p></td>
+<td><p>Laplacian variance</p></td>
+</tr>
+<tr class="row-even"><td><p>BBBC018</p></td>
+<td><p>half_field_blur_s4</p></td>
+<td class="text-right"><p>0.89</p></td>
+<td><p>BrightBlobMeanSigma 0.88</p></td>
+<td><p>tie</p></td>
+</tr>
+<tr class="row-odd"><td><p>BBBC018</p></td>
+<td><p>noise_x0.5</p></td>
+<td class="text-right"><p>0.95</p></td>
+<td><p>DarkBrightRatio 0.74</p></td>
+<td><p>Laplacian variance</p></td>
+</tr>
+<tr class="row-even"><td><p>BBBC018</p></td>
+<td><p>noise_x1</p></td>
+<td class="text-right"><p>0.98</p></td>
+<td><p>BrightBlobMeanResponse 0.78</p></td>
+<td><p>Laplacian variance</p></td>
+</tr>
+<tr class="row-odd"><td><p>RODARE3001</p></td>
+<td><p>blur_s1</p></td>
+<td class="text-right"><p>0.99</p></td>
+<td><p>DarkBrightRatio 0.82</p></td>
+<td><p>Laplacian variance</p></td>
+</tr>
+<tr class="row-even"><td><p>RODARE3001</p></td>
+<td><p>blur_s2</p></td>
+<td class="text-right"><p>1.00</p></td>
+<td><p>DarkBlobJS 0.98</p></td>
+<td><p>tie</p></td>
+</tr>
+<tr class="row-odd"><td><p>RODARE3001</p></td>
+<td><p>blur_s4</p></td>
+<td class="text-right"><p>1.00</p></td>
+<td><p>DarkBlobJS 1.00</p></td>
+<td><p>tie</p></td>
+</tr>
+<tr class="row-even"><td><p>RODARE3001</p></td>
+<td><p>clipped_p99</p></td>
+<td class="text-right"><p>0.70</p></td>
+<td><p>DarkBrightRatio 0.58</p></td>
+<td><p>Laplacian variance</p></td>
+</tr>
+<tr class="row-odd"><td><p>RODARE3001</p></td>
+<td><p>half_field_blur_s4</p></td>
+<td class="text-right"><p>0.84</p></td>
+<td><p>DarkBlobMeanSigma 0.93</p></td>
+<td><p>DoG</p></td>
+</tr>
+<tr class="row-even"><td><p>RODARE3001</p></td>
+<td><p>noise_x0.5</p></td>
+<td class="text-right"><p>1.00</p></td>
+<td><p>PatchEmptyFraction 0.79</p></td>
+<td><p>Laplacian variance</p></td>
+</tr>
+<tr class="row-odd"><td><p>RODARE3001</p></td>
+<td><p>noise_x1</p></td>
+<td class="text-right"><p>1.00</p></td>
+<td><p>BrightBlobMeanResponse 0.94</p></td>
+<td><p>Laplacian variance</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Of 14 dataset and degradation pairs, Laplacian variance wins 9, DoG wins 1 and 4 are tied (within 0.03 AUC).</p>
+</section>
+<section id="focus-on-matched-fields">
+<h2>Focus on matched fields<a class="headerlink" href="#focus-on-matched-fields" title="Link to this heading">#</a></h2>
+<p>The focus tables further down mix two field sets: the baseline and count rows
+use all 32 fields, while the JS rows can only be scored on the 16
+fields that did not fit the reference. This table scores every feature on those
+same 16 fields, so the numbers can be compared directly.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Feature</p></th>
+<th class="head text-right"><p>Pooled AUC</p></th>
+<th class="head text-right"><p>Within-field AUC, mean</p></th>
+<th class="head text-right"><p>Within-field AUC, worst field</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Baseline_LaplacianVariance</p></td>
+<td class="text-right"><p>0.897</p></td>
+<td class="text-right"><p>0.961</p></td>
+<td class="text-right"><p>0.927</p></td>
+</tr>
+<tr class="row-odd"><td><p>Baseline_NormalizedVariance</p></td>
+<td class="text-right"><p>0.860</p></td>
+<td class="text-right"><p>0.951</p></td>
+<td class="text-right"><p>0.923</p></td>
+</tr>
+<tr class="row-even"><td><p>BrightBlobMeanSigma</p></td>
+<td class="text-right"><p>0.955</p></td>
+<td class="text-right"><p>0.965</p></td>
+<td class="text-right"><p>0.938</p></td>
+</tr>
+<tr class="row-odd"><td><p>BrightBlobJS</p></td>
+<td class="text-right"><p>0.873</p></td>
+<td class="text-right"><p>0.975</p></td>
+<td class="text-right"><p>0.949</p></td>
+</tr>
+<tr class="row-even"><td><p>DarkBlobJS</p></td>
+<td class="text-right"><p>0.848</p></td>
+<td class="text-right"><p>0.899</p></td>
+<td class="text-right"><p>0.122</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="results-at-default-settings-pool-1">
+<h2>Results at default settings (<code class="docutils literal notranslate"><span class="pre">pool=1</span></code>)<a class="headerlink" href="#results-at-default-settings-pool-1" title="Link to this heading">#</a></h2>
+<section id="bbbc006-focus-32-fields-x-34-planes-1088-images">
+<h3>BBBC006 focus (32 fields x 34 planes, 1088 images)<a class="headerlink" href="#bbbc006-focus-32-fields-x-34-planes-1088-images" title="Link to this heading">#</a></h3>
+<p>AUC is direction-free (0.5 = no separation, 1 = perfect) for in-focus (z 11-23) vs out-of-focus. <em>Within-field</em> compares planes of the same field; the JS rows use a reference fitted on other fields and are oriented so that a larger distance means out of focus.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>feature</p></th>
+<th class="head text-left"><p>higher_when_in_focus</p></th>
+<th class="head text-right"><p>pooled_auc</p></th>
+<th class="head text-right"><p>within_field_auc_mean</p></th>
+<th class="head text-right"><p>within_field_auc_min</p></th>
+<th class="head text-right"><p>spearman_vs_abs_z_offset</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p>BrightBlobCount</p></td>
+<td class="text-left"><p>True</p></td>
+<td class="text-right"><p>0.758</p></td>
+<td class="text-right"><p>0.962</p></td>
+<td class="text-right"><p>0.74</p></td>
+<td class="text-right"><p>-0.481</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>DarkBlobCount</p></td>
+<td class="text-left"><p>True</p></td>
+<td class="text-right"><p>0.834</p></td>
+<td class="text-right"><p>0.946</p></td>
+<td class="text-right"><p>0.672</p></td>
+<td class="text-right"><p>-0.589</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>BrightBlobDensity</p></td>
+<td class="text-left"><p>True</p></td>
+<td class="text-right"><p>0.758</p></td>
+<td class="text-right"><p>0.962</p></td>
+<td class="text-right"><p>0.74</p></td>
+<td class="text-right"><p>-0.481</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>DarkBlobDensity</p></td>
+<td class="text-left"><p>True</p></td>
+<td class="text-right"><p>0.834</p></td>
+<td class="text-right"><p>0.946</p></td>
+<td class="text-right"><p>0.672</p></td>
+<td class="text-right"><p>-0.589</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>DarkBrightRatio</p></td>
+<td class="text-left"><p>True</p></td>
+<td class="text-right"><p>0.843</p></td>
+<td class="text-right"><p>0.87</p></td>
+<td class="text-right"><p>0.515</p></td>
+<td class="text-right"><p>-0.57</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>BrightBlobMeanResponse</p></td>
+<td class="text-left"><p>True</p></td>
+<td class="text-right"><p>0.682</p></td>
+<td class="text-right"><p>0.773</p></td>
+<td class="text-right"><p>0.502</p></td>
+<td class="text-right"><p>-0.406</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>DarkBlobMeanResponse</p></td>
+<td class="text-left"><p>False</p></td>
+<td class="text-right"><p>0.712</p></td>
+<td class="text-right"><p>0.858</p></td>
+<td class="text-right"><p>0.542</p></td>
+<td class="text-right"><p>0.408</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>BrightBlobMeanSigma</p></td>
+<td class="text-left"><p>False</p></td>
+<td class="text-right"><p>0.943</p></td>
+<td class="text-right"><p>0.958</p></td>
+<td class="text-right"><p>0.734</p></td>
+<td class="text-right"><p>0.79</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>DarkBlobMeanSigma</p></td>
+<td class="text-left"><p>False</p></td>
+<td class="text-right"><p>0.92</p></td>
+<td class="text-right"><p>0.951</p></td>
+<td class="text-right"><p>0.711</p></td>
+<td class="text-right"><p>0.687</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>PatchDensityCV</p></td>
+<td class="text-left"><p>True</p></td>
+<td class="text-right"><p>0.588</p></td>
+<td class="text-right"><p>0.826</p></td>
+<td class="text-right"><p>0.564</p></td>
+<td class="text-right"><p>-0.131</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>PatchEmptyFraction</p></td>
+<td class="text-left"><p>True</p></td>
+<td class="text-right"><p>0.503</p></td>
+<td class="text-right"><p>0.558</p></td>
+<td class="text-right"><p>0.5</p></td>
+<td class="text-right"><p>0.001</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>Baseline_LaplacianVariance</p></td>
+<td class="text-left"><p>True</p></td>
+<td class="text-right"><p>0.859</p></td>
+<td class="text-right"><p>0.951</p></td>
+<td class="text-right"><p>0.718</p></td>
+<td class="text-right"><p>-0.584</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>Baseline_NormalizedVariance</p></td>
+<td class="text-left"><p>True</p></td>
+<td class="text-right"><p>0.857</p></td>
+<td class="text-right"><p>0.944</p></td>
+<td class="text-right"><p>0.692</p></td>
+<td class="text-right"><p>-0.641</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>BrightBlobJS (held-out fields)</p></td>
+<td class="text-left"><p>False</p></td>
+<td class="text-right"><p>0.873</p></td>
+<td class="text-right"><p>0.975</p></td>
+<td class="text-right"><p>0.949</p></td>
+<td class="text-right"><p>0.685</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>DarkBlobJS (held-out fields)</p></td>
+<td class="text-left"><p>False</p></td>
+<td class="text-right"><p>0.848</p></td>
+<td class="text-right"><p>0.899</p></td>
+<td class="text-right"><p>0.122</p></td>
+<td class="text-right"><p>0.554</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Spearman(BrightBlobCount, dataset nucleus count) at z=16: 0.878 over 32 fields.</p>
+</section>
+<section id="degradation-of-in-focus-images-bbbc018-rodare-3001">
+<h3>Degradation of in-focus images (BBBC018, RODARE 3001)<a class="headerlink" href="#degradation-of-in-focus-images-bbbc018-rodare-3001" title="Link to this heading">#</a></h3>
+<p>Direction-free AUC of clean vs degraded copies of the same held-out images (mean over channels). JS columns use a reference fitted on disjoint images of the same channel.</p>
+<section id="bbbc018">
+<h4>BBBC018<a class="headerlink" href="#bbbc018" title="Link to this heading">#</a></h4>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>feature</p></th>
+<th class="head text-right"><p>blur_s1</p></th>
+<th class="head text-right"><p>blur_s2</p></th>
+<th class="head text-right"><p>blur_s4</p></th>
+<th class="head text-right"><p>clipped_p99</p></th>
+<th class="head text-right"><p>half_field_blur_s4</p></th>
+<th class="head text-right"><p>noise_x0.5</p></th>
+<th class="head text-right"><p>noise_x1</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p>Baseline_LaplacianVariance</p></td>
+<td class="text-right"><p>1</p></td>
+<td class="text-right"><p>1</p></td>
+<td class="text-right"><p>1</p></td>
+<td class="text-right"><p>0.72</p></td>
+<td class="text-right"><p>0.89</p></td>
+<td class="text-right"><p>0.95</p></td>
+<td class="text-right"><p>0.98</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>Baseline_NormalizedVariance</p></td>
+<td class="text-right"><p>0.58</p></td>
+<td class="text-right"><p>0.65</p></td>
+<td class="text-right"><p>0.78</p></td>
+<td class="text-right"><p>0.7</p></td>
+<td class="text-right"><p>0.67</p></td>
+<td class="text-right"><p>0.62</p></td>
+<td class="text-right"><p>0.77</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>BrightBlobCount</p></td>
+<td class="text-right"><p>0.63</p></td>
+<td class="text-right"><p>0.55</p></td>
+<td class="text-right"><p>0.67</p></td>
+<td class="text-right"><p>0.56</p></td>
+<td class="text-right"><p>0.66</p></td>
+<td class="text-right"><p>0.55</p></td>
+<td class="text-right"><p>0.61</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>BrightBlobDensity</p></td>
+<td class="text-right"><p>0.63</p></td>
+<td class="text-right"><p>0.55</p></td>
+<td class="text-right"><p>0.67</p></td>
+<td class="text-right"><p>0.56</p></td>
+<td class="text-right"><p>0.66</p></td>
+<td class="text-right"><p>0.55</p></td>
+<td class="text-right"><p>0.61</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>BrightBlobJS</p></td>
+<td class="text-right"><p>0.56</p></td>
+<td class="text-right"><p>0.77</p></td>
+<td class="text-right"><p>0.99</p></td>
+<td class="text-right"><p>0.54</p></td>
+<td class="text-right"><p>0.66</p></td>
+<td class="text-right"><p>0.52</p></td>
+<td class="text-right"><p>0.53</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>BrightBlobMeanResponse</p></td>
+<td class="text-right"><p>0.58</p></td>
+<td class="text-right"><p>0.57</p></td>
+<td class="text-right"><p>0.61</p></td>
+<td class="text-right"><p>0.55</p></td>
+<td class="text-right"><p>0.59</p></td>
+<td class="text-right"><p>0.61</p></td>
+<td class="text-right"><p>0.78</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>BrightBlobMeanSigma</p></td>
+<td class="text-right"><p>0.58</p></td>
+<td class="text-right"><p>0.69</p></td>
+<td class="text-right"><p>0.97</p></td>
+<td class="text-right"><p>0.56</p></td>
+<td class="text-right"><p>0.88</p></td>
+<td class="text-right"><p>0.62</p></td>
+<td class="text-right"><p>0.71</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>DarkBlobCount</p></td>
+<td class="text-right"><p>0.63</p></td>
+<td class="text-right"><p>0.61</p></td>
+<td class="text-right"><p>0.65</p></td>
+<td class="text-right"><p>0.56</p></td>
+<td class="text-right"><p>0.65</p></td>
+<td class="text-right"><p>0.59</p></td>
+<td class="text-right"><p>0.64</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>DarkBlobDensity</p></td>
+<td class="text-right"><p>0.63</p></td>
+<td class="text-right"><p>0.61</p></td>
+<td class="text-right"><p>0.65</p></td>
+<td class="text-right"><p>0.56</p></td>
+<td class="text-right"><p>0.65</p></td>
+<td class="text-right"><p>0.59</p></td>
+<td class="text-right"><p>0.64</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>DarkBlobJS</p></td>
+<td class="text-right"><p>0.63</p></td>
+<td class="text-right"><p>0.81</p></td>
+<td class="text-right"><p>1</p></td>
+<td class="text-right"><p>0.56</p></td>
+<td class="text-right"><p>0.74</p></td>
+<td class="text-right"><p>0.57</p></td>
+<td class="text-right"><p>0.53</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>DarkBlobMeanResponse</p></td>
+<td class="text-right"><p>0.57</p></td>
+<td class="text-right"><p>0.61</p></td>
+<td class="text-right"><p>0.63</p></td>
+<td class="text-right"><p>0.53</p></td>
+<td class="text-right"><p>0.59</p></td>
+<td class="text-right"><p>0.62</p></td>
+<td class="text-right"><p>0.76</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>DarkBlobMeanSigma</p></td>
+<td class="text-right"><p>0.55</p></td>
+<td class="text-right"><p>0.73</p></td>
+<td class="text-right"><p>0.97</p></td>
+<td class="text-right"><p>0.52</p></td>
+<td class="text-right"><p>0.8</p></td>
+<td class="text-right"><p>0.66</p></td>
+<td class="text-right"><p>0.69</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>DarkBrightRatio</p></td>
+<td class="text-right"><p>0.69</p></td>
+<td class="text-right"><p>0.68</p></td>
+<td class="text-right"><p>0.56</p></td>
+<td class="text-right"><p>0.55</p></td>
+<td class="text-right"><p>0.54</p></td>
+<td class="text-right"><p>0.74</p></td>
+<td class="text-right"><p>0.73</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>PatchDensityCV</p></td>
+<td class="text-right"><p>0.57</p></td>
+<td class="text-right"><p>0.53</p></td>
+<td class="text-right"><p>0.57</p></td>
+<td class="text-right"><p>0.53</p></td>
+<td class="text-right"><p>0.69</p></td>
+<td class="text-right"><p>0.62</p></td>
+<td class="text-right"><p>0.75</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>PatchEmptyFraction</p></td>
+<td class="text-right"><p>0.52</p></td>
+<td class="text-right"><p>0.53</p></td>
+<td class="text-right"><p>0.59</p></td>
+<td class="text-right"><p>0.52</p></td>
+<td class="text-right"><p>0.61</p></td>
+<td class="text-right"><p>0.67</p></td>
+<td class="text-right"><p>0.73</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="rodare3001">
+<h4>RODARE3001<a class="headerlink" href="#rodare3001" title="Link to this heading">#</a></h4>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>feature</p></th>
+<th class="head text-right"><p>blur_s1</p></th>
+<th class="head text-right"><p>blur_s2</p></th>
+<th class="head text-right"><p>blur_s4</p></th>
+<th class="head text-right"><p>clipped_p99</p></th>
+<th class="head text-right"><p>half_field_blur_s4</p></th>
+<th class="head text-right"><p>noise_x0.5</p></th>
+<th class="head text-right"><p>noise_x1</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p>Baseline_LaplacianVariance</p></td>
+<td class="text-right"><p>0.99</p></td>
+<td class="text-right"><p>1</p></td>
+<td class="text-right"><p>1</p></td>
+<td class="text-right"><p>0.7</p></td>
+<td class="text-right"><p>0.84</p></td>
+<td class="text-right"><p>1</p></td>
+<td class="text-right"><p>1</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>Baseline_NormalizedVariance</p></td>
+<td class="text-right"><p>0.65</p></td>
+<td class="text-right"><p>0.8</p></td>
+<td class="text-right"><p>0.9</p></td>
+<td class="text-right"><p>0.79</p></td>
+<td class="text-right"><p>0.76</p></td>
+<td class="text-right"><p>0.79</p></td>
+<td class="text-right"><p>0.93</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>BrightBlobCount</p></td>
+<td class="text-right"><p>0.64</p></td>
+<td class="text-right"><p>0.68</p></td>
+<td class="text-right"><p>0.77</p></td>
+<td class="text-right"><p>0.53</p></td>
+<td class="text-right"><p>0.63</p></td>
+<td class="text-right"><p>0.6</p></td>
+<td class="text-right"><p>0.72</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>BrightBlobDensity</p></td>
+<td class="text-right"><p>0.64</p></td>
+<td class="text-right"><p>0.68</p></td>
+<td class="text-right"><p>0.77</p></td>
+<td class="text-right"><p>0.53</p></td>
+<td class="text-right"><p>0.63</p></td>
+<td class="text-right"><p>0.6</p></td>
+<td class="text-right"><p>0.72</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>BrightBlobJS</p></td>
+<td class="text-right"><p>0.61</p></td>
+<td class="text-right"><p>0.9</p></td>
+<td class="text-right"><p>0.98</p></td>
+<td class="text-right"><p>0.51</p></td>
+<td class="text-right"><p>0.82</p></td>
+<td class="text-right"><p>0.63</p></td>
+<td class="text-right"><p>0.73</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>BrightBlobMeanResponse</p></td>
+<td class="text-right"><p>0.58</p></td>
+<td class="text-right"><p>0.71</p></td>
+<td class="text-right"><p>0.77</p></td>
+<td class="text-right"><p>0.55</p></td>
+<td class="text-right"><p>0.59</p></td>
+<td class="text-right"><p>0.72</p></td>
+<td class="text-right"><p>0.94</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>BrightBlobMeanSigma</p></td>
+<td class="text-right"><p>0.8</p></td>
+<td class="text-right"><p>0.73</p></td>
+<td class="text-right"><p>1</p></td>
+<td class="text-right"><p>0.55</p></td>
+<td class="text-right"><p>0.91</p></td>
+<td class="text-right"><p>0.71</p></td>
+<td class="text-right"><p>0.81</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>DarkBlobCount</p></td>
+<td class="text-right"><p>0.61</p></td>
+<td class="text-right"><p>0.6</p></td>
+<td class="text-right"><p>0.82</p></td>
+<td class="text-right"><p>0.51</p></td>
+<td class="text-right"><p>0.68</p></td>
+<td class="text-right"><p>0.7</p></td>
+<td class="text-right"><p>0.73</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>DarkBlobDensity</p></td>
+<td class="text-right"><p>0.61</p></td>
+<td class="text-right"><p>0.6</p></td>
+<td class="text-right"><p>0.82</p></td>
+<td class="text-right"><p>0.51</p></td>
+<td class="text-right"><p>0.68</p></td>
+<td class="text-right"><p>0.7</p></td>
+<td class="text-right"><p>0.73</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>DarkBlobJS</p></td>
+<td class="text-right"><p>0.63</p></td>
+<td class="text-right"><p>0.98</p></td>
+<td class="text-right"><p>1</p></td>
+<td class="text-right"><p>0.52</p></td>
+<td class="text-right"><p>0.88</p></td>
+<td class="text-right"><p>0.64</p></td>
+<td class="text-right"><p>0.74</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>DarkBlobMeanResponse</p></td>
+<td class="text-right"><p>0.6</p></td>
+<td class="text-right"><p>0.76</p></td>
+<td class="text-right"><p>0.8</p></td>
+<td class="text-right"><p>0.51</p></td>
+<td class="text-right"><p>0.56</p></td>
+<td class="text-right"><p>0.71</p></td>
+<td class="text-right"><p>0.92</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>DarkBlobMeanSigma</p></td>
+<td class="text-right"><p>0.54</p></td>
+<td class="text-right"><p>0.94</p></td>
+<td class="text-right"><p>1</p></td>
+<td class="text-right"><p>0.55</p></td>
+<td class="text-right"><p>0.93</p></td>
+<td class="text-right"><p>0.77</p></td>
+<td class="text-right"><p>0.8</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>DarkBrightRatio</p></td>
+<td class="text-right"><p>0.82</p></td>
+<td class="text-right"><p>0.85</p></td>
+<td class="text-right"><p>0.83</p></td>
+<td class="text-right"><p>0.58</p></td>
+<td class="text-right"><p>0.67</p></td>
+<td class="text-right"><p>0.78</p></td>
+<td class="text-right"><p>0.72</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>PatchDensityCV</p></td>
+<td class="text-right"><p>0.53</p></td>
+<td class="text-right"><p>0.53</p></td>
+<td class="text-right"><p>0.53</p></td>
+<td class="text-right"><p>0.5</p></td>
+<td class="text-right"><p>0.61</p></td>
+<td class="text-right"><p>0.64</p></td>
+<td class="text-right"><p>0.82</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>PatchEmptyFraction</p></td>
+<td class="text-right"><p>0.52</p></td>
+<td class="text-right"><p>0.54</p></td>
+<td class="text-right"><p>0.52</p></td>
+<td class="text-right"><p>0.51</p></td>
+<td class="text-right"><p>0.52</p></td>
+<td class="text-right"><p>0.79</p></td>
+<td class="text-right"><p>0.86</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</section>
+<section id="timing-single-image">
+<h3>Timing (single image)<a class="headerlink" href="#timing-single-image" title="Link to this heading">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>image</p></th>
+<th class="head text-right"><p>rust_ms_median</p></th>
+<th class="head text-right"><p>scipy_reference_ms_median</p></th>
+<th class="head text-right"><p>speedup</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p>BBBC018 512x512</p></td>
+<td class="text-right"><p>18</p></td>
+<td class="text-right"><p>130.93</p></td>
+<td class="text-right"><p>7.27</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>RODARE 520x696</p></td>
+<td class="text-right"><p>24.69</p></td>
+<td class="text-right"><p>149.9</p></td>
+<td class="text-right"><p>6.07</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>BBBC006 520x696 16-bit</p></td>
+<td class="text-right"><p>22.91</p></td>
+<td class="text-right"><p>151.93</p></td>
+<td class="text-right"><p>6.63</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>64 images with 1 thread: 1.55 s; default thread pool: 0.29 s (5.4x).</p>
+<p>How to read the timing:</p>
+<ul class="simple">
+<li><p>Measured on an Apple M4 Pro (12 cores) on one machine, 20 runs per image
+for the Rust code and 3 for the reference. The values are medians.</p></li>
+<li><p>The comparison is against this repository’s own NumPy and SciPy version of the
+same algorithm (<code class="docutils literal notranslate"><span class="pre">tests/reference_impl.py</span></code>), which also serves as the parity
+oracle. It is not an optimised third-party library, and other
+implementations may be faster.</p></li>
+<li><p>We did not time Laplacian variance or the other baselines. Laplacian variance
+is a single small filter, so it is expected to be cheaper than the DoG
+pyramid, but that is not measured here.</p></li>
+<li><p>The thread pool speedup is from one batch of 64 copies of the same image.</p></li>
+</ul>
+</section>
+</section>
+<section id="sensitivity-to-pool">
+<h2>Sensitivity to <code class="docutils literal notranslate"><span class="pre">pool</span></code><a class="headerlink" href="#sensitivity-to-pool" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">pool</span></code> is the factor by which the image is area-averaged before detection. The
+project started with <code class="docutils literal notranslate"><span class="pre">pool=2</span></code>, which is faster. Both settings were run on the
+same data, and neither wins everywhere.</p>
+<ul class="simple">
+<li><p>At <code class="docutils literal notranslate"><span class="pre">pool=1</span></code> against <code class="docutils literal notranslate"><span class="pre">pool=2</span></code>: <code class="docutils literal notranslate"><span class="pre">BrightBlobMeanSigma</span></code> pooled AUC 0.94
+against 0.90; within-field <code class="docutils literal notranslate"><span class="pre">BrightBlobJS</span></code> 0.97 against 0.90.
+<code class="docutils literal notranslate"><span class="pre">pool=1</span></code> is better on both. The BBBC018 blur results for <code class="docutils literal notranslate"><span class="pre">BrightBlobJS</span></code> also
+collapse at <code class="docutils literal notranslate"><span class="pre">pool=2</span></code> (blur sigma 4: 0.99 at <code class="docutils literal notranslate"><span class="pre">pool=1</span></code>, 0.54 at
+<code class="docutils literal notranslate"><span class="pre">pool=2</span></code>).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">pool=2</span></code> is better for the dark-blob features on BBBC006
+(<code class="docutils literal notranslate"><span class="pre">DarkBlobMeanSigma</span></code> pooled AUC 0.93 at <code class="docutils literal notranslate"><span class="pre">pool=2</span></code>, 0.92 at
+<code class="docutils literal notranslate"><span class="pre">pool=1</span></code>) and for the correlation of <code class="docutils literal notranslate"><span class="pre">BrightBlobCount</span></code> with nucleus counts
+(Spearman 0.96 at <code class="docutils literal notranslate"><span class="pre">pool=2</span></code>, 0.88 at <code class="docutils literal notranslate"><span class="pre">pool=1</span></code>).</p></li>
+</ul>
+<p><code class="docutils literal notranslate"><span class="pre">pool=1</span></code> is the default because it keeps native resolution and wins on the
+bright-blob features that matter most for nuclear stains. We chose it by looking
+at these results, so the comparison favours it. Revisit the choice for other
+stains.</p>
+<section id="id1">
+<h3>BBBC006 focus (32 fields x 34 planes, 1088 images)<a class="headerlink" href="#id1" title="Link to this heading">#</a></h3>
+<p>AUC is direction-free (0.5 = no separation, 1 = perfect) for in-focus (z 11-23) vs out-of-focus. <em>Within-field</em> compares planes of the same field; the JS rows use a reference fitted on other fields and are oriented so that a larger distance means out of focus.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>feature</p></th>
+<th class="head text-left"><p>higher_when_in_focus</p></th>
+<th class="head text-right"><p>pooled_auc</p></th>
+<th class="head text-right"><p>within_field_auc_mean</p></th>
+<th class="head text-right"><p>within_field_auc_min</p></th>
+<th class="head text-right"><p>spearman_vs_abs_z_offset</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p>BrightBlobCount</p></td>
+<td class="text-left"><p>True</p></td>
+<td class="text-right"><p>0.7</p></td>
+<td class="text-right"><p>0.925</p></td>
+<td class="text-right"><p>0.546</p></td>
+<td class="text-right"><p>-0.394</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>DarkBlobCount</p></td>
+<td class="text-left"><p>True</p></td>
+<td class="text-right"><p>0.815</p></td>
+<td class="text-right"><p>0.925</p></td>
+<td class="text-right"><p>0.571</p></td>
+<td class="text-right"><p>-0.574</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>BrightBlobDensity</p></td>
+<td class="text-left"><p>True</p></td>
+<td class="text-right"><p>0.7</p></td>
+<td class="text-right"><p>0.925</p></td>
+<td class="text-right"><p>0.546</p></td>
+<td class="text-right"><p>-0.394</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>DarkBlobDensity</p></td>
+<td class="text-left"><p>True</p></td>
+<td class="text-right"><p>0.815</p></td>
+<td class="text-right"><p>0.925</p></td>
+<td class="text-right"><p>0.571</p></td>
+<td class="text-right"><p>-0.574</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>DarkBrightRatio</p></td>
+<td class="text-left"><p>True</p></td>
+<td class="text-right"><p>0.856</p></td>
+<td class="text-right"><p>0.896</p></td>
+<td class="text-right"><p>0.509</p></td>
+<td class="text-right"><p>-0.607</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>BrightBlobMeanResponse</p></td>
+<td class="text-left"><p>True</p></td>
+<td class="text-right"><p>0.781</p></td>
+<td class="text-right"><p>0.907</p></td>
+<td class="text-right"><p>0.652</p></td>
+<td class="text-right"><p>-0.551</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>DarkBlobMeanResponse</p></td>
+<td class="text-left"><p>False</p></td>
+<td class="text-right"><p>0.699</p></td>
+<td class="text-right"><p>0.837</p></td>
+<td class="text-right"><p>0.505</p></td>
+<td class="text-right"><p>0.402</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>BrightBlobMeanSigma</p></td>
+<td class="text-left"><p>False</p></td>
+<td class="text-right"><p>0.899</p></td>
+<td class="text-right"><p>0.938</p></td>
+<td class="text-right"><p>0.69</p></td>
+<td class="text-right"><p>0.721</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>DarkBlobMeanSigma</p></td>
+<td class="text-left"><p>False</p></td>
+<td class="text-right"><p>0.925</p></td>
+<td class="text-right"><p>0.949</p></td>
+<td class="text-right"><p>0.634</p></td>
+<td class="text-right"><p>0.711</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>PatchDensityCV</p></td>
+<td class="text-left"><p>True</p></td>
+<td class="text-right"><p>0.59</p></td>
+<td class="text-right"><p>0.819</p></td>
+<td class="text-right"><p>0.522</p></td>
+<td class="text-right"><p>-0.144</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>PatchEmptyFraction</p></td>
+<td class="text-left"><p>True</p></td>
+<td class="text-right"><p>0.507</p></td>
+<td class="text-right"><p>0.555</p></td>
+<td class="text-right"><p>0.5</p></td>
+<td class="text-right"><p>-0.008</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>Baseline_LaplacianVariance</p></td>
+<td class="text-left"><p>True</p></td>
+<td class="text-right"><p>0.859</p></td>
+<td class="text-right"><p>0.951</p></td>
+<td class="text-right"><p>0.718</p></td>
+<td class="text-right"><p>-0.584</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>Baseline_NormalizedVariance</p></td>
+<td class="text-left"><p>True</p></td>
+<td class="text-right"><p>0.857</p></td>
+<td class="text-right"><p>0.944</p></td>
+<td class="text-right"><p>0.692</p></td>
+<td class="text-right"><p>-0.641</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>BrightBlobJS (held-out fields)</p></td>
+<td class="text-left"><p>False</p></td>
+<td class="text-right"><p>0.817</p></td>
+<td class="text-right"><p>0.903</p></td>
+<td class="text-right"><p>0.769</p></td>
+<td class="text-right"><p>0.607</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>DarkBlobJS (held-out fields)</p></td>
+<td class="text-left"><p>False</p></td>
+<td class="text-right"><p>0.904</p></td>
+<td class="text-right"><p>0.954</p></td>
+<td class="text-right"><p>0.799</p></td>
+<td class="text-right"><p>0.662</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Spearman(BrightBlobCount, dataset nucleus count) at z=16: 0.962 over 32 fields.</p>
+</section>
+<section id="id2">
+<h3>Degradation of in-focus images (BBBC018, RODARE 3001)<a class="headerlink" href="#id2" title="Link to this heading">#</a></h3>
+<p>Direction-free AUC of clean vs degraded copies of the same held-out images (mean over channels). JS columns use a reference fitted on disjoint images of the same channel.</p>
+<section id="id3">
+<h4>BBBC018<a class="headerlink" href="#id3" title="Link to this heading">#</a></h4>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>feature</p></th>
+<th class="head text-right"><p>blur_s1</p></th>
+<th class="head text-right"><p>blur_s2</p></th>
+<th class="head text-right"><p>blur_s4</p></th>
+<th class="head text-right"><p>clipped_p99</p></th>
+<th class="head text-right"><p>half_field_blur_s4</p></th>
+<th class="head text-right"><p>noise_x0.5</p></th>
+<th class="head text-right"><p>noise_x1</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p>Baseline_LaplacianVariance</p></td>
+<td class="text-right"><p>1</p></td>
+<td class="text-right"><p>1</p></td>
+<td class="text-right"><p>1</p></td>
+<td class="text-right"><p>0.72</p></td>
+<td class="text-right"><p>0.89</p></td>
+<td class="text-right"><p>0.95</p></td>
+<td class="text-right"><p>0.98</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>Baseline_NormalizedVariance</p></td>
+<td class="text-right"><p>0.58</p></td>
+<td class="text-right"><p>0.65</p></td>
+<td class="text-right"><p>0.78</p></td>
+<td class="text-right"><p>0.7</p></td>
+<td class="text-right"><p>0.67</p></td>
+<td class="text-right"><p>0.62</p></td>
+<td class="text-right"><p>0.77</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>BrightBlobCount</p></td>
+<td class="text-right"><p>0.63</p></td>
+<td class="text-right"><p>0.71</p></td>
+<td class="text-right"><p>0.74</p></td>
+<td class="text-right"><p>0.58</p></td>
+<td class="text-right"><p>0.67</p></td>
+<td class="text-right"><p>0.56</p></td>
+<td class="text-right"><p>0.6</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>BrightBlobDensity</p></td>
+<td class="text-right"><p>0.63</p></td>
+<td class="text-right"><p>0.71</p></td>
+<td class="text-right"><p>0.74</p></td>
+<td class="text-right"><p>0.58</p></td>
+<td class="text-right"><p>0.67</p></td>
+<td class="text-right"><p>0.56</p></td>
+<td class="text-right"><p>0.6</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>BrightBlobJS</p></td>
+<td class="text-right"><p>0.58</p></td>
+<td class="text-right"><p>0.62</p></td>
+<td class="text-right"><p>0.54</p></td>
+<td class="text-right"><p>0.54</p></td>
+<td class="text-right"><p>0.56</p></td>
+<td class="text-right"><p>0.51</p></td>
+<td class="text-right"><p>0.6</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>BrightBlobMeanResponse</p></td>
+<td class="text-right"><p>0.53</p></td>
+<td class="text-right"><p>0.53</p></td>
+<td class="text-right"><p>0.62</p></td>
+<td class="text-right"><p>0.54</p></td>
+<td class="text-right"><p>0.58</p></td>
+<td class="text-right"><p>0.56</p></td>
+<td class="text-right"><p>0.67</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>BrightBlobMeanSigma</p></td>
+<td class="text-right"><p>0.52</p></td>
+<td class="text-right"><p>0.59</p></td>
+<td class="text-right"><p>0.67</p></td>
+<td class="text-right"><p>0.53</p></td>
+<td class="text-right"><p>0.59</p></td>
+<td class="text-right"><p>0.55</p></td>
+<td class="text-right"><p>0.57</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>DarkBlobCount</p></td>
+<td class="text-right"><p>0.62</p></td>
+<td class="text-right"><p>0.67</p></td>
+<td class="text-right"><p>0.65</p></td>
+<td class="text-right"><p>0.56</p></td>
+<td class="text-right"><p>0.56</p></td>
+<td class="text-right"><p>0.53</p></td>
+<td class="text-right"><p>0.53</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>DarkBlobDensity</p></td>
+<td class="text-right"><p>0.62</p></td>
+<td class="text-right"><p>0.67</p></td>
+<td class="text-right"><p>0.65</p></td>
+<td class="text-right"><p>0.56</p></td>
+<td class="text-right"><p>0.56</p></td>
+<td class="text-right"><p>0.53</p></td>
+<td class="text-right"><p>0.53</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>DarkBlobJS</p></td>
+<td class="text-right"><p>0.59</p></td>
+<td class="text-right"><p>0.6</p></td>
+<td class="text-right"><p>0.68</p></td>
+<td class="text-right"><p>0.54</p></td>
+<td class="text-right"><p>0.53</p></td>
+<td class="text-right"><p>0.52</p></td>
+<td class="text-right"><p>0.56</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>DarkBlobMeanResponse</p></td>
+<td class="text-right"><p>0.57</p></td>
+<td class="text-right"><p>0.59</p></td>
+<td class="text-right"><p>0.59</p></td>
+<td class="text-right"><p>0.53</p></td>
+<td class="text-right"><p>0.57</p></td>
+<td class="text-right"><p>0.63</p></td>
+<td class="text-right"><p>0.78</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>DarkBlobMeanSigma</p></td>
+<td class="text-right"><p>0.58</p></td>
+<td class="text-right"><p>0.63</p></td>
+<td class="text-right"><p>0.64</p></td>
+<td class="text-right"><p>0.53</p></td>
+<td class="text-right"><p>0.58</p></td>
+<td class="text-right"><p>0.59</p></td>
+<td class="text-right"><p>0.68</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>DarkBrightRatio</p></td>
+<td class="text-right"><p>0.56</p></td>
+<td class="text-right"><p>0.55</p></td>
+<td class="text-right"><p>0.65</p></td>
+<td class="text-right"><p>0.56</p></td>
+<td class="text-right"><p>0.55</p></td>
+<td class="text-right"><p>0.58</p></td>
+<td class="text-right"><p>0.62</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>PatchDensityCV</p></td>
+<td class="text-right"><p>0.61</p></td>
+<td class="text-right"><p>0.64</p></td>
+<td class="text-right"><p>0.65</p></td>
+<td class="text-right"><p>0.54</p></td>
+<td class="text-right"><p>0.56</p></td>
+<td class="text-right"><p>0.52</p></td>
+<td class="text-right"><p>0.54</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>PatchEmptyFraction</p></td>
+<td class="text-right"><p>0.59</p></td>
+<td class="text-right"><p>0.6</p></td>
+<td class="text-right"><p>0.61</p></td>
+<td class="text-right"><p>0.54</p></td>
+<td class="text-right"><p>0.55</p></td>
+<td class="text-right"><p>0.52</p></td>
+<td class="text-right"><p>0.54</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="id4">
+<h4>RODARE3001<a class="headerlink" href="#id4" title="Link to this heading">#</a></h4>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>feature</p></th>
+<th class="head text-right"><p>blur_s1</p></th>
+<th class="head text-right"><p>blur_s2</p></th>
+<th class="head text-right"><p>blur_s4</p></th>
+<th class="head text-right"><p>clipped_p99</p></th>
+<th class="head text-right"><p>half_field_blur_s4</p></th>
+<th class="head text-right"><p>noise_x0.5</p></th>
+<th class="head text-right"><p>noise_x1</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p>Baseline_LaplacianVariance</p></td>
+<td class="text-right"><p>0.99</p></td>
+<td class="text-right"><p>1</p></td>
+<td class="text-right"><p>1</p></td>
+<td class="text-right"><p>0.7</p></td>
+<td class="text-right"><p>0.84</p></td>
+<td class="text-right"><p>1</p></td>
+<td class="text-right"><p>1</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>Baseline_NormalizedVariance</p></td>
+<td class="text-right"><p>0.65</p></td>
+<td class="text-right"><p>0.8</p></td>
+<td class="text-right"><p>0.9</p></td>
+<td class="text-right"><p>0.79</p></td>
+<td class="text-right"><p>0.76</p></td>
+<td class="text-right"><p>0.79</p></td>
+<td class="text-right"><p>0.93</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>BrightBlobCount</p></td>
+<td class="text-right"><p>0.56</p></td>
+<td class="text-right"><p>0.66</p></td>
+<td class="text-right"><p>0.67</p></td>
+<td class="text-right"><p>0.55</p></td>
+<td class="text-right"><p>0.59</p></td>
+<td class="text-right"><p>0.51</p></td>
+<td class="text-right"><p>0.53</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>BrightBlobDensity</p></td>
+<td class="text-right"><p>0.56</p></td>
+<td class="text-right"><p>0.66</p></td>
+<td class="text-right"><p>0.67</p></td>
+<td class="text-right"><p>0.55</p></td>
+<td class="text-right"><p>0.59</p></td>
+<td class="text-right"><p>0.51</p></td>
+<td class="text-right"><p>0.53</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>BrightBlobJS</p></td>
+<td class="text-right"><p>0.51</p></td>
+<td class="text-right"><p>0.52</p></td>
+<td class="text-right"><p>0.75</p></td>
+<td class="text-right"><p>0.52</p></td>
+<td class="text-right"><p>0.64</p></td>
+<td class="text-right"><p>0.52</p></td>
+<td class="text-right"><p>0.53</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>BrightBlobMeanResponse</p></td>
+<td class="text-right"><p>0.51</p></td>
+<td class="text-right"><p>0.6</p></td>
+<td class="text-right"><p>0.81</p></td>
+<td class="text-right"><p>0.53</p></td>
+<td class="text-right"><p>0.66</p></td>
+<td class="text-right"><p>0.63</p></td>
+<td class="text-right"><p>0.87</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>BrightBlobMeanSigma</p></td>
+<td class="text-right"><p>0.57</p></td>
+<td class="text-right"><p>0.72</p></td>
+<td class="text-right"><p>0.76</p></td>
+<td class="text-right"><p>0.55</p></td>
+<td class="text-right"><p>0.7</p></td>
+<td class="text-right"><p>0.51</p></td>
+<td class="text-right"><p>0.55</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>DarkBlobCount</p></td>
+<td class="text-right"><p>0.55</p></td>
+<td class="text-right"><p>0.65</p></td>
+<td class="text-right"><p>0.65</p></td>
+<td class="text-right"><p>0.51</p></td>
+<td class="text-right"><p>0.58</p></td>
+<td class="text-right"><p>0.54</p></td>
+<td class="text-right"><p>0.59</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>DarkBlobDensity</p></td>
+<td class="text-right"><p>0.55</p></td>
+<td class="text-right"><p>0.65</p></td>
+<td class="text-right"><p>0.65</p></td>
+<td class="text-right"><p>0.51</p></td>
+<td class="text-right"><p>0.58</p></td>
+<td class="text-right"><p>0.54</p></td>
+<td class="text-right"><p>0.59</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>DarkBlobJS</p></td>
+<td class="text-right"><p>0.53</p></td>
+<td class="text-right"><p>0.53</p></td>
+<td class="text-right"><p>0.74</p></td>
+<td class="text-right"><p>0.5</p></td>
+<td class="text-right"><p>0.59</p></td>
+<td class="text-right"><p>0.52</p></td>
+<td class="text-right"><p>0.61</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>DarkBlobMeanResponse</p></td>
+<td class="text-right"><p>0.51</p></td>
+<td class="text-right"><p>0.61</p></td>
+<td class="text-right"><p>0.69</p></td>
+<td class="text-right"><p>0.51</p></td>
+<td class="text-right"><p>0.61</p></td>
+<td class="text-right"><p>0.64</p></td>
+<td class="text-right"><p>0.91</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>DarkBlobMeanSigma</p></td>
+<td class="text-right"><p>0.56</p></td>
+<td class="text-right"><p>0.7</p></td>
+<td class="text-right"><p>0.84</p></td>
+<td class="text-right"><p>0.5</p></td>
+<td class="text-right"><p>0.71</p></td>
+<td class="text-right"><p>0.6</p></td>
+<td class="text-right"><p>0.7</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>DarkBrightRatio</p></td>
+<td class="text-right"><p>0.51</p></td>
+<td class="text-right"><p>0.57</p></td>
+<td class="text-right"><p>0.89</p></td>
+<td class="text-right"><p>0.54</p></td>
+<td class="text-right"><p>0.74</p></td>
+<td class="text-right"><p>0.59</p></td>
+<td class="text-right"><p>0.74</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>PatchDensityCV</p></td>
+<td class="text-right"><p>0.52</p></td>
+<td class="text-right"><p>0.55</p></td>
+<td class="text-right"><p>0.57</p></td>
+<td class="text-right"><p>0.5</p></td>
+<td class="text-right"><p>0.54</p></td>
+<td class="text-right"><p>0.51</p></td>
+<td class="text-right"><p>0.54</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>PatchEmptyFraction</p></td>
+<td class="text-right"><p>0.51</p></td>
+<td class="text-right"><p>0.53</p></td>
+<td class="text-right"><p>0.56</p></td>
+<td class="text-right"><p>0.5</p></td>
+<td class="text-right"><p>0.54</p></td>
+<td class="text-right"><p>0.51</p></td>
+<td class="text-right"><p>0.53</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</section>
+</section>
+<section id="what-this-does-not-show">
+<h2>What this does not show<a class="headerlink" href="#what-this-does-not-show" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p><strong>No expert labels for degradation types other than focus.</strong> The BBBC006 focus
+labels are real. Everything else is synthetic blur, noise and clipping applied
+to clean images, which is easier and cleaner than real artifacts such as
+debris, uneven illumination, saturation, empty wells or stitching seams.</p></li>
+<li><p><strong>The patch features are untested.</strong> <code class="docutils literal notranslate"><span class="pre">PatchDensityCV</span></code> and <code class="docutils literal notranslate"><span class="pre">PatchEmptyFraction</span></code>
+are meant for uneven coverage. None of these datasets labels coverage, so these
+benchmarks say nothing about them either way.</p></li>
+<li><p><strong>A few images per test, one run.</strong> BBBC006 has 32 fields. The BBBC018 tests
+use 28 images per channel. There are no confidence intervals and no repeated
+random draws, and small AUC differences (a few hundredths) should not be read
+as real.</p></li>
+<li><p><strong>Tuned on the test data.</strong> The defaults, including <code class="docutils literal notranslate"><span class="pre">pool</span></code> and the response
+threshold, were chosen after looking at these benchmarks. We have not run a
+held-out check on other data.</p></li>
+<li><p><strong>Three datasets, mostly nuclear stains.</strong> Behaviour on other stains,
+magnifications, cell types or Cell Painting plates is unknown.</p></li>
+<li><p><strong>No comparison with other quality control tools.</strong> The only baselines are
+Laplacian variance and normalised intensity variance.</p></li>
+<li><p><strong>No effect on downstream results.</strong> We have not measured whether filtering
+images with these features improves profiles or hit calling.</p></li>
+</ul>
+</section>
+<section id="reproduce">
+<h2>Reproduce<a class="headerlink" href="#reproduce" title="Link to this heading">#</a></h2>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>uv<span class="w"> </span>run<span class="w"> </span>poe<span class="w"> </span>benchmark<span class="w">                 </span><span class="c1"># all benchmarks, downloads data, takes minutes</span>
+uv<span class="w"> </span>run<span class="w"> </span>--group<span class="w"> </span>benchmark<span class="w"> </span>python<span class="w"> </span>benchmarks/run_benchmarks.py<span class="w"> </span>focus
+uv<span class="w"> </span>run<span class="w"> </span>--group<span class="w"> </span>benchmark<span class="w"> </span>python<span class="w"> </span>benchmarks/run_benchmarks.py<span class="w"> </span>degrade
+uv<span class="w"> </span>run<span class="w"> </span>--group<span class="w"> </span>benchmark<span class="w"> </span>python<span class="w"> </span>benchmarks/run_benchmarks.py<span class="w"> </span>timing
+uv<span class="w"> </span>run<span class="w"> </span>--group<span class="w"> </span>benchmark<span class="w"> </span>python<span class="w"> </span>benchmarks/run_benchmarks.py<span class="w"> </span>all<span class="w"> </span>--pool<span class="w"> </span><span class="m">2</span>
+uv<span class="w"> </span>run<span class="w"> </span>--group<span class="w"> </span>benchmark<span class="w"> </span>python<span class="w"> </span>tools/make_figures.py<span class="w">           </span><span class="c1"># figures for this page</span>
+uv<span class="w"> </span>run<span class="w"> </span>--group<span class="w"> </span>benchmark<span class="w"> </span>python<span class="w"> </span>tools/build_benchmark_docs.py<span class="w">   </span><span class="c1"># rebuild this page</span>
+</pre></div>
+</div>
+<p>Every per-image value is in the parquet files in
+<a class="reference external" href="https://github.com/WayScience/DoGScope/tree/main/benchmarks/results"><code class="docutils literal notranslate"><span class="pre">benchmarks/results/</span></code></a>:
+<code class="docutils literal notranslate"><span class="pre">bbbc006_focus_features.parquet</span></code> (all 1,088 images), <code class="docutils literal notranslate"><span class="pre">bbbc006_focus_js.parquet</span></code>,
+<code class="docutils literal notranslate"><span class="pre">bbbc006_by_plane.parquet</span></code>, <code class="docutils literal notranslate"><span class="pre">bbbc006_focus_summary.parquet</span></code>,
+<code class="docutils literal notranslate"><span class="pre">degradation_summary.parquet</span></code> (one row per dataset, channel, degradation and
+feature, with the paired direction consistency and the clean and degraded
+medians) and <code class="docutils literal notranslate"><span class="pre">timing.parquet</span></code>; read them with
+<code class="docutils literal notranslate"><span class="pre">pandas.read_parquet(&quot;benchmarks/results/&lt;name&gt;.parquet&quot;)</span></code>. The <code class="docutils literal notranslate"><span class="pre">pool2/</span></code> folder
+holds the sensitivity run. If you find a result you cannot reproduce, or a case
+where DoG fails that this page does not cover, please open an issue.</p>
+</section>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="python-api.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Python API</p>
+      </div>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9"></script>
+<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2026, The Way Lab.
+      <br/>
+    
+  </p>
+</div>
+      
+    </div>
+  
+  
+    <div class="footer-items__center">
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.0.4.
+    <br/>
+  </p>
+</div>
+      
+    </div>
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.20.0.
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>
