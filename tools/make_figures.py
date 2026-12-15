@@ -8,8 +8,8 @@ cached public images, and writes PNGs into ``docs/src/_static/figures/``.
 
 from __future__ import annotations
 
-from pathlib import Path
 import sys
+from pathlib import Path
 
 import matplotlib
 
@@ -18,15 +18,17 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from matplotlib.axes import Axes
 from matplotlib.patches import Circle
 
-from dogscope import Settings, detect_blobs
+from dogscope import Blobs, Settings, detect_blobs
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 RESULTS = ROOT / "benchmarks/results"
 FIGURES = ROOT / "docs/src/_static/figures"
 IN_FOCUS = range(11, 24)  # same expert range as the focus benchmark
+
 
 def _display(image: np.ndarray) -> np.ndarray:
     """Perceptually linear grayscale for plotting: 0.5-99.5th percentile clip."""
@@ -36,24 +38,28 @@ def _display(image: np.ndarray) -> np.ndarray:
     return np.clip((image - low) / (high - low), 0, 1)
 
 
-def _draw_detections(axis, blobs_x, blobs_y, sigma_px, response, color_bright, color_dark):
-    for x, y, sigma, response in zip(blobs_x, blobs_y, sigma_px, response, strict=True):
+def _draw_detections(axis: Axes, blobs: Blobs, bright: str, dark: str) -> None:
+    """Draw one circle per blob, radius 1.5 sigma, coloured by blob sign."""
+    for x, y, sigma, signed in zip(
+        blobs.x_px, blobs.y_px, blobs.sigma_px, blobs.response, strict=True
+    ):
         axis.add_patch(
             Circle(
                 (x, y),
                 radius=1.5 * sigma,
                 fill=False,
                 linewidth=0.8,
-                color=color_bright if response < 0 else color_dark,
+                color=bright if signed < 0 else dark,
             )
         )
 
 
 def montage() -> None:
     """One BBBC006 field out of focus and in focus, and a half-blurred BBBC018 image."""
+    from scipy import ndimage
+
     from benchmarks import datasets
     from benchmarks.fetch_bbbc006 import sample_fields
-    from scipy import ndimage
 
     field = sample_fields()[0]
     out_focus = datasets.bbbc006_planes(0, [field])[(field[0], field[1])]
@@ -76,15 +82,7 @@ def montage() -> None:
         axis.set_title(title, fontsize=11)
         axis.axis("off")
         blobs = detect_blobs(image, Settings())
-        _draw_detections(
-            axis,
-            blobs.x_px,
-            blobs.y_px,
-            blobs.sigma_px,
-            blobs.response,
-            color_bright="#3aa0ff",
-            color_dark="#ff5544",
-        )
+        _draw_detections(axis, blobs, "#3aa0ff", "#ff5544")
     handles = [
         plt.Line2D([], [], color="#3aa0ff", label="bright-center blob"),
         plt.Line2D([], [], color="#ff5544", label="dark-center blob"),
@@ -148,7 +146,13 @@ def degradation_bars() -> None:
     frame = pd.DataFrame(rows)
     positions = np.arange(len(frame))
     figure, axis = plt.subplots(figsize=(11, 3.6), dpi=130)
-    axis.bar(positions - 0.2, frame["Laplacian variance"], 0.38, label="Laplacian variance", color="#d29922")
+    axis.bar(
+        positions - 0.2,
+        frame["Laplacian variance"],
+        0.38,
+        label="Laplacian variance",
+        color="#d29922",
+    )
     axis.bar(
         positions + 0.2,
         frame["best DoG feature"],
@@ -156,7 +160,9 @@ def degradation_bars() -> None:
         label="best DoG feature (post hoc)",
         color="#1f6feb",
     )
-    axis.axhline(0.5, color="gray", linewidth=0.8, linestyle="--", label="no separation")
+    axis.axhline(
+        0.5, color="gray", linewidth=0.8, linestyle="--", label="no separation"
+    )
     axis.set_xticks(positions, frame.label, fontsize=7)
     axis.set_ylabel("direction-free AUC")
     axis.set_ylim(0, 1.05)

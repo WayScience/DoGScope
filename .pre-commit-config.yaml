@@ -31,6 +31,8 @@ repos:
     rev: 0.7.21
     hooks:
     -   id: mdformat
+        # benchmark results are generated data, not maintained markdown
+        exclude: ^benchmarks/results/
         additional_dependencies:
         -   mdformat-gfm
         # keep the YAML frontmatter of the agent skills intact
